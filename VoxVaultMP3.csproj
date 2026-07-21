@@ -1,0 +1,19 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <TargetFramework>net8.0-windows</TargetFramework>
+    <UseWPF>true</UseWPF>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <AssemblyName>VoxVaultMP3</AssemblyName>
+    <RootNamespace>VoxVaultMP3</RootNamespace>
+    <Version>1.3.0</Version>
+    <Authors>VoxVault MP3</Authors>
+    <Description>A private, URL-only YouTube video and playlist MP3 archiver for authorized long-form content.</Description>
+    <ApplicationIcon>Assets\VoxVault.ico</ApplicationIcon>
+  </PropertyGroup>
+  <ItemGroup>
+    <Resource Include="Assets\VoxVault.ico" />
+    <Resource Include="Assets\VoxVault-icon.png" />
+  </ItemGroup>
+</Project>
