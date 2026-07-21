@@ -20,9 +20,10 @@ public sealed class QueueCheckpointItem
     public DateTimeOffset AddedAt { get; set; }
     public DateTimeOffset? FinishedAt { get; set; }
     public bool Visible { get; set; }
+    public int? VisibleOrder { get; set; }
 }
 
-public sealed record RestoredQueueItem(QueueItem Item, bool Visible);
+public sealed record RestoredQueueItem(QueueItem Item, bool Visible, int VisibleOrder);
 public sealed record RestoredQueue(IReadOnlyList<RestoredQueueItem> Items, bool RequiresResume);
 
 public static class QueueCheckpointStore
@@ -57,6 +58,7 @@ public static class QueueCheckpointStore
     {
         var restored = new List<RestoredQueueItem>();
         var interrupted = false;
+        var fallbackVisibleOrder = 0;
         foreach (var saved in checkpoint.Items.Take(MaximumRestoredItems))
         {
             var source = saved.Video;
@@ -90,7 +92,13 @@ public static class QueueCheckpointStore
             var addedAt = saved.AddedAt.Year >= 2000 ? saved.AddedAt : DateTimeOffset.Now;
             var item = new QueueItem { Video = video, AddedAt = addedAt };
             item.Restore(state, progress, detail, health, saved.OutputPath, saved.FinishedAt);
-            restored.Add(new RestoredQueueItem(item, saved.Visible));
+            var visibleOrder = saved.Visible
+                ? saved.VisibleOrder.GetValueOrDefault(fallbackVisibleOrder++)
+                : int.MaxValue;
+            restored.Add(new RestoredQueueItem(
+                item,
+                saved.Visible,
+                Math.Clamp(visibleOrder, 0, MaximumRestoredItems - 1)));
         }
 
         return new RestoredQueue(restored, checkpoint.RequiresResume || interrupted);
@@ -108,7 +116,9 @@ public static class QueueCheckpointStore
         string filePath)
     {
         Directory.CreateDirectory(Path.GetDirectoryName(filePath) ?? DirectoryPath);
-        var visible = visibleItems.ToHashSet();
+        var visibleOrder = visibleItems
+            .Select((item, index) => (item, index))
+            .ToDictionary(entry => entry.item, entry => entry.index);
         var checkpoint = new QueueCheckpoint
         {
             RequiresResume = requiresResume,
@@ -122,7 +132,8 @@ public static class QueueCheckpointStore
                 OutputPath = item.OutputPath,
                 AddedAt = item.AddedAt,
                 FinishedAt = item.FinishedAt,
-                Visible = visible.Contains(item)
+                Visible = visibleOrder.ContainsKey(item),
+                VisibleOrder = visibleOrder.TryGetValue(item, out var index) ? index : null
             }).ToList()
         };
 

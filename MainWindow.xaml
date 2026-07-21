@@ -91,7 +91,7 @@
                     <Grid>
                         <Grid.RowDefinitions>
                             <RowDefinition Height="Auto"/>
-                            <RowDefinition Height="12"/>
+                            <RowDefinition Height="Auto"/>
                             <RowDefinition Height="*"/>
                             <RowDefinition Height="Auto"/>
                         </Grid.RowDefinitions>
@@ -107,10 +107,21 @@
                                 </Border>
                             </StackPanel>
                             <StackPanel Grid.Column="1" Orientation="Horizontal">
+                                <Button x:Name="RetryFailedButton" Style="{StaticResource GhostButton}" Content="Prioritize failed" Click="RetryFailedButton_Click" Margin="0,0,6,0" IsEnabled="False"/>
                                 <Button x:Name="ExportLogButton" Style="{StaticResource GhostButton}" Content="Save progress log" Click="ExportLogButton_Click" Margin="0,0,6,0"/>
                                 <Button x:Name="ClearCompletedButton" Style="{StaticResource GhostButton}" Content="Clear finished" Click="ClearCompletedButton_Click"/>
                             </StackPanel>
                         </Grid>
+
+                        <StackPanel Grid.Row="1" Margin="0,11,0,5">
+                            <Grid>
+                                <TextBlock x:Name="OverallProgressText" Text="0 done / 0 remaining" FontWeight="SemiBold"/>
+                                <TextBlock x:Name="OverallPercentText" Text="0%" Foreground="{StaticResource MutedBrush}" HorizontalAlignment="Right"/>
+                            </Grid>
+                            <ProgressBar x:Name="OverallProgressBar" Value="0" Maximum="100" Margin="0,6,0,0"/>
+                            <TextBlock x:Name="QueueBreakdownText" Text="0 saved · 0 archived · 0 failed · 0 cancelled · 0 active · 0 waiting · 0 total"
+                                       Foreground="{StaticResource MutedBrush}" FontSize="10" Margin="0,5,0,0" TextWrapping="Wrap"/>
+                        </StackPanel>
 
                         <Grid Grid.Row="2">
                             <TextBlock x:Name="EmptyQueueText" Text="Your queue is empty. Inspect a URL, then add it here."

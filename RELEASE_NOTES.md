@@ -1,4 +1,12 @@
-# VoxVault MP3 1.3.0
+# VoxVault MP3 1.4.0
+
+- Added exact live queue totals: done, remaining, saved, archived, failed, cancelled, active, waiting, and total.
+- Added an honest overall queue-processing bar and known remaining audio runtime.
+- Added **Prioritize failed** to move failed/cancelled entries ahead of untouched playlist items for the next run.
+- Progress logs now include the same done/remaining summary shown in the application.
+- Preserved visible queue order in restart checkpoints, including prioritized retries.
+
+## Earlier 1.x foundation
 
 - Renamed StoryVault MP3 to VoxVault MP3.
 - Added automatic migration for existing settings and media-engine files.
