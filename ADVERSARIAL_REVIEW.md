@@ -1,4 +1,4 @@
-# Adversarial review — VoxVault MP3 1.3.0
+# Adversarial review — VoxVault MP3 1.4.0
 
 This review treats URLs, remote release assets, playlist metadata, filenames, subprocess output, and local state as untrusted inputs.
 
@@ -44,6 +44,18 @@ An unattended playlist had no durable queue checkpoint, so a restart required re
 
 Suspending or killing yt-dlp/FFmpeg at an arbitrary instruction boundary can leave handles and post-processing state in an uncertain condition. **Pause queue** therefore becomes effective at the next item boundary. The interface states that the active item is finishing, while **Cancel** remains available for users who intentionally need an immediate stop.
 
+### Medium — queue totals could become misleading after rows were cleared
+
+Counting only visible rows would make a playlist appear to shrink whenever **Clear finished** was used. The dashboard now derives totals from the durable session history, including cleared results, while the queue badge continues to represent visible rows. “Done” is explicitly defined as terminally processed rather than successfully converted; saved, archived, failed, and cancelled outcomes are displayed separately so a 100% processing bar cannot conceal failures.
+
+### Low — retry prioritization order was not represented in restart checkpoints
+
+Earlier checkpoints recorded whether an item was visible but reconstructed visible rows in original session-add order. A bulk retry-prioritization feature would therefore silently lose its order after shutdown. Checkpoints now store a bounded numeric visible-order field, restore old checkpoints with session order as a fallback, and sort only the already capped set of restored entries.
+
+### Low — bulk retry controls could mutate an active queue
+
+Reordering entries while the download loop holds its own pending snapshot would create a mismatch between the displayed order and actual execution order. **Prioritize failed** is disabled throughout an active run and only resets and reorders failed/cancelled rows while idle. The new order is checkpointed immediately.
+
 ## Existing defenses reviewed
 
 - URL validation accepts only explicit YouTube hostnames and HTTP(S), limiting arbitrary extractor input and SSRF-style host substitution.
@@ -54,6 +66,7 @@ Suspending or killing yt-dlp/FFmpeg at an arbitrary instruction boundary can lea
 - Tool staging uses a per-install GUID directory under the app's fixed data directory and is removed after success or failure.
 - Downloads remain sequential, limiting network, CPU, and disk amplification.
 - Queue checkpoints are capped during restore, malformed or oversized files are ignored, and restored entries must still pass the YouTube URL allowlist.
+- Queue-count calculations are linear over the capped session history and do not inspect the filesystem or contact the network.
 
 ## Residual risks
 
@@ -67,7 +80,7 @@ Suspending or killing yt-dlp/FFmpeg at an arbitrary instruction boundary can lea
 ## Validation performed
 
 - Release build: zero compiler warnings and errors.
-- Built-in URL, playlist, duration, progress-label, queue-restore model, and partial-log self-test.
+- Built-in URL, playlist, duration, progress-label, exact queue-statistics, reordered queue-restore, and partial-log self-test.
 - Live parsing of a 166-entry YouTube playlist, with UI queue count verified at 166.
 - End-to-end Creative Commons MP3 conversion with metadata and cover art.
 - Duplicate-archive behavior.

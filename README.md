@@ -18,6 +18,9 @@ Both editions have the same features. On first use, click **Set up** to install 
 - Direct YouTube video and playlist URLs.
 - Automatic playlist expansion in published order, up to 1,000 entries.
 - Sequential queue for unattended long-form archiving.
+- Live queue dashboard with exact **done / remaining** counts, saved/archived/failed/cancelled/active/waiting breakdown, total entries, and known audio runtime remaining.
+- Overall queue-processing bar that advances only when an entry reaches a terminal result; failures remain visibly separated from successful saves.
+- **Prioritize failed** moves failed and cancelled rows to the front for the next run while preserving their original relative order.
 - Safe **Pause queue / Resume queue** control. A pause waits for the current video to finish, then stops before the next item.
 - Crash- and shutdown-resistant queue checkpoints. Interrupted work reopens as a recovered paused queue, and yt-dlp can reuse partial `.part` downloads.
 - 128, 192, 256, or 320 kbps MP3 output.
@@ -41,10 +44,13 @@ Both editions have the same features. On first use, click **Set up** to install 
 6. Add the result to the queue and select **Download queue**.
 7. Use **Save progress log** at any point for a partial or final conversion report.
 8. Use **Pause queue** to stop safely between videos; **Resume queue** continues in order.
+9. If some entries fail, select **Prioritize failed** before the next run to retry them first.
 
 The default output folder for a fresh installation is `Music\VoxVault`.
 
 ## Progress behavior
+
+The queue dashboard reports exact entry counts, for example **140 done / 32 remaining**. “Done” means an entry reached a terminal result, including a clearly itemized failure or cancellation; it does not imply every entry converted successfully. The overall bar measures queue processing, while each active row reports media progress.
 
 Network retrieval displays a percentage, speed, and ETA when yt-dlp supplies them. yt-dlp does not expose a trustworthy live percentage from its FFmpeg child process, so conversion and final tagging deliberately use an indeterminate animated bar instead of a fake value. The queue row states the active operation and how recently the engine produced output. After 90 seconds of silence it reports **Possibly stalled** without automatically killing a potentially slow long-form conversion.
 
@@ -82,5 +88,6 @@ The repository contains an automated `--self-test` mode covering URL validation,
 - **Items disappeared after Clear finished:** They are removed only from the visible queue and remain included in **Save progress log** for the rest of the application session.
 - **Computer or app stopped mid-queue:** Reopen VoxVault. The saved queue is recovered in a paused state; select **Resume saved queue**. Any active item is safely returned to waiting and may reuse yt-dlp partial data.
 - **Pause does not stop the current video immediately:** This is intentional. Terminating yt-dlp or FFmpeg mid-write can leave avoidable cleanup work, so pause takes effect between items. Use **Cancel** only when the active process must be stopped.
+- **Overall bar reached 100% but failures are listed:** The bar measures entries processed, not successful conversions. Check the saved/failed breakdown, use **Save progress log**, then select **Prioritize failed** to put retryable rows first.
 
 See [ADVERSARIAL_REVIEW.md](ADVERSARIAL_REVIEW.md) for the release threat review and residual risks.

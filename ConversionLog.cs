@@ -15,6 +15,7 @@ public static class ConversionLog
         var cancelled = items.Count(item => item.State == QueueItemState.Cancelled);
         var active = items.Count(item => item.State is QueueItemState.Downloading or QueueItemState.Converting);
         var waiting = items.Count(item => item.State == QueueItemState.Queued);
+        var queueStatistics = QueueStatistics.From(items);
 
         var text = new StringBuilder();
         text.AppendLine("VOXVAULT MP3 CONVERSION REPORT");
@@ -24,6 +25,7 @@ public static class ConversionLog
         text.AppendLine("Scope: current application session, including items cleared from the visible queue");
         text.AppendLine();
         text.AppendLine("SUMMARY");
+        text.AppendLine($"Queue progress:         {queueStatistics.ProgressText}");
         text.AppendLine($"Total tracked:          {items.Count}");
         text.AppendLine($"Successful conversions: {completed}");
         text.AppendLine($"Already archived:       {skipped}");

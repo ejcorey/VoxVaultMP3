@@ -213,6 +213,27 @@ public partial class MainWindow : Window
         SaveQueueCheckpoint();
     }
 
+    private void RetryFailedButton_Click(object sender, RoutedEventArgs e)
+    {
+        if (_isDownloading) return;
+        var failedItems = _queue
+            .Where(item => item.State is QueueItemState.Failed or QueueItemState.Cancelled)
+            .ToList();
+        if (failedItems.Count == 0) return;
+
+        foreach (var item in failedItems) _queue.Remove(item);
+        for (var index = 0; index < failedItems.Count; index++)
+        {
+            failedItems[index].Reset();
+            failedItems[index].DetailText = "Prioritized for retry";
+            _queue.Insert(index, failedItems[index]);
+        }
+
+        StatusText.Text = $"Moved {failedItems.Count} failed or cancelled item(s) to the front of the queue.";
+        UpdateQueueUi();
+        SaveQueueCheckpoint();
+    }
+
     private void ExportLogButton_Click(object sender, RoutedEventArgs e)
     {
         if (_sessionItems.Count == 0) return;
@@ -246,7 +267,7 @@ public partial class MainWindow : Window
     private async void StartButton_Click(object sender, RoutedEventArgs e)
     {
         if (_isDownloading || !_tools.IsReady) return;
-        var pending = _queue.Where(x => x.State is QueueItemState.Queued or QueueItemState.Failed or QueueItemState.Cancelled).ToList();
+        var pending = _queue.Where(x => x.State == QueueItemState.Queued).ToList();
         if (pending.Count == 0) return;
 
         var options = ReadDownloadOptions();
@@ -282,6 +303,7 @@ public partial class MainWindow : Window
             _lastActivityUtc = DateTime.UtcNow;
             QueueSummaryText.Text = $"Working on {pending.IndexOf(item) + 1} of {pending.Count}";
             StatusText.Text = $"Downloading: {item.Title}";
+            UpdateQueueDashboard();
             SaveQueueCheckpoint();
 
             var progress = new Progress<DownloadProgress>(value =>
@@ -292,7 +314,7 @@ public partial class MainWindow : Window
                 item.HealthText = "Active · updated just now";
                 _lastActivityUtc = DateTime.UtcNow;
                 StatusText.Text = $"{value.Stage}: {item.Title} · {value.Detail}";
-                item.State = value.Stage switch
+                var nextState = value.Stage switch
                 {
                     "Converting" => QueueItemState.Converting,
                     "Finalizing" => QueueItemState.Converting,
@@ -300,6 +322,11 @@ public partial class MainWindow : Window
                     "Skipped" => QueueItemState.Skipped,
                     _ => QueueItemState.Downloading
                 };
+                if (item.State != nextState)
+                {
+                    item.State = nextState;
+                    UpdateQueueDashboard();
+                }
             });
 
             try
@@ -503,6 +530,7 @@ public partial class MainWindow : Window
         else RefreshPreviewQueueButton();
         ClearCompletedButton.IsEnabled = _queue.Any(x => x.IsFinished);
         ExportLogButton.IsEnabled = _sessionItems.Count > 0;
+        RetryFailedButton.IsEnabled = !running && _queue.Any(item => item.State is QueueItemState.Failed or QueueItemState.Cancelled);
         EngineButton.IsEnabled = !running && !_isInstalling;
         OutputFolderTextBox.IsEnabled = !running;
         QualityComboBox.IsEnabled = !running;
@@ -518,7 +546,9 @@ public partial class MainWindow : Window
         EmptyQueueText.Visibility = _queue.Count == 0 ? Visibility.Visible : Visibility.Collapsed;
         ClearCompletedButton.IsEnabled = _queue.Any(x => x.IsFinished);
         ExportLogButton.IsEnabled = _sessionItems.Count > 0;
-        var pending = _queue.Count(x => x.State is QueueItemState.Queued or QueueItemState.Failed or QueueItemState.Cancelled);
+        RetryFailedButton.IsEnabled = !_isDownloading && _queue.Any(item => item.State is QueueItemState.Failed or QueueItemState.Cancelled);
+        UpdateQueueDashboard();
+        var pending = _queue.Count(x => x.State == QueueItemState.Queued);
         StartButton.IsEnabled = !_isDownloading && _tools.IsReady && pending > 0;
         StartButton.Content = pending > 0
             ? _restoredQueueAwaitingResume ? $"Resume saved queue ({pending})" : $"Download queue ({pending})"
@@ -529,6 +559,15 @@ public partial class MainWindow : Window
                 ? "Ready when you are"
                 : _restoredQueueAwaitingResume ? $"Recovered safely · {pending} waiting" : $"{pending} ready to download";
         }
+    }
+
+    private void UpdateQueueDashboard()
+    {
+        var statistics = QueueStatistics.From(_sessionItems);
+        OverallProgressText.Text = statistics.ProgressText;
+        OverallPercentText.Text = $"{statistics.CompletionPercent:0}%";
+        OverallProgressBar.Value = statistics.CompletionPercent;
+        QueueBreakdownText.Text = statistics.BreakdownText;
     }
 
     private void RefreshPreviewQueueButton()
@@ -597,8 +636,9 @@ public partial class MainWindow : Window
         foreach (var saved in restored.Items)
         {
             _sessionItems.Add(saved.Item);
-            if (saved.Visible) _queue.Add(saved.Item);
         }
+        foreach (var saved in restored.Items.Where(item => item.Visible).OrderBy(item => item.VisibleOrder))
+            _queue.Add(saved.Item);
 
         _restoredQueueAwaitingResume = restored.RequiresResume;
         UpdateQueueUi();
