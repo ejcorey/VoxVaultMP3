@@ -14,7 +14,7 @@ public sealed record QueueStatistics(
     public int Remaining => Active + Waiting;
     public int NeedsAttention => Failed + Cancelled;
     public double CompletionPercent => Total == 0 ? 0 : Done * 100d / Total;
-    public string ProgressText => $"{Done} done / {Remaining} remaining";
+    public string ProgressText => L.T("queue.progress", Done, Remaining);
 
     public string BreakdownText
     {
@@ -22,16 +22,16 @@ public sealed record QueueStatistics(
         {
             var parts = new List<string>
             {
-                $"{Saved} saved",
-                $"{Archived} archived",
-                $"{Failed} failed",
-                $"{Cancelled} cancelled",
-                $"{Active} active",
-                $"{Waiting} waiting",
-                $"{Total} total"
+                L.T("queue.saved", Saved),
+                L.T("queue.archived", Archived),
+                L.T("queue.failed", Failed),
+                L.T("queue.cancelled", Cancelled),
+                L.T("queue.active", Active),
+                L.T("queue.waiting", Waiting),
+                L.T("queue.total", Total)
             };
             if (RemainingAudioSeconds > 0)
-                parts.Add($"{FormatRemainingAudio(RemainingAudioSeconds)} audio remaining");
+                parts.Add(L.T("queue.mediaRemaining", FormatRemainingMedia(RemainingAudioSeconds)));
             return string.Join(" · ", parts);
         }
     }
@@ -53,11 +53,11 @@ public sealed record QueueStatistics(
                     : 0));
     }
 
-    private static string FormatRemainingAudio(double seconds)
+    private static string FormatRemainingMedia(double seconds)
     {
         var value = TimeSpan.FromSeconds(Math.Clamp(seconds, 0, TimeSpan.FromDays(3650).TotalSeconds));
-        if (value.TotalDays >= 1) return $"{(int)value.TotalDays}d {value.Hours}h";
-        if (value.TotalHours >= 1) return $"{(int)value.TotalHours}h {value.Minutes}m";
-        return $"{Math.Max(1, value.Minutes)}m";
+        if (value.TotalDays >= 1) return L.T("time.dayHour", (int)value.TotalDays, value.Hours);
+        if (value.TotalHours >= 1) return L.T("time.hourMinute", (int)value.TotalHours, value.Minutes);
+        return L.T("time.minute", Math.Max(1, value.Minutes));
     }
 }

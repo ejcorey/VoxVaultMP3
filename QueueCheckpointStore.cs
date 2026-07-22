@@ -29,12 +29,12 @@ public sealed record RestoredQueue(IReadOnlyList<RestoredQueueItem> Items, bool 
 public static class QueueCheckpointStore
 {
     private const long MaximumCheckpointBytes = 20 * 1024 * 1024;
-    private const int MaximumRestoredItems = 5_000;
-    private static readonly string DirectoryPath = Path.Combine(
-        Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "VoxVaultMP3");
+    public const int MaximumItems = 5_000;
+    private static readonly string DirectoryPath = SettingsStore.DataDirectory;
     private static readonly string FilePath = Path.Combine(DirectoryPath, "queue-session.json");
+    private static readonly string LegacyFilePath = Path.Combine(SettingsStore.LegacyVoxVaultDirectory, "queue-session.json");
 
-    public static QueueCheckpoint? Load() => Load(FilePath);
+    public static QueueCheckpoint? Load() => Load(File.Exists(FilePath) ? FilePath : LegacyFilePath);
 
     internal static QueueCheckpoint? Load(string filePath)
     {
@@ -44,7 +44,7 @@ public static class QueueCheckpointStore
             if (!file.Exists || file.Length <= 0 || file.Length > MaximumCheckpointBytes) return null;
             var checkpoint = JsonSerializer.Deserialize<QueueCheckpoint>(File.ReadAllText(filePath));
             if (checkpoint is null) return null;
-            checkpoint.Items = checkpoint.Items.Take(MaximumRestoredItems).ToList();
+            checkpoint.Items = checkpoint.Items.Take(MaximumItems).ToList();
             return checkpoint;
         }
         catch
@@ -59,21 +59,23 @@ public static class QueueCheckpointStore
         var restored = new List<RestoredQueueItem>();
         var interrupted = false;
         var fallbackVisibleOrder = 0;
-        foreach (var saved in checkpoint.Items.Take(MaximumRestoredItems))
+        var now = DateTimeOffset.Now;
+        foreach (var saved in checkpoint.Items.Take(MaximumItems))
         {
             var source = saved.Video;
-            if (source is null || !YtDlpService.TryValidateYouTubeVideoUrl(source.Url, out _, out _)) continue;
+            if (source is null || !InputSafety.IsSafeVideoId(source.Id) || string.IsNullOrWhiteSpace(source.Url) || source.Url.Length > 4_096 ||
+                !YtDlpService.TryValidateYouTubeVideoUrl(source.Url, out _, out _)) continue;
 
             var state = Enum.IsDefined(saved.State) ? saved.State : QueueItemState.Queued;
-            var detail = saved.DetailText ?? string.Empty;
-            var health = saved.HealthText ?? string.Empty;
+            var detail = InputSafety.CleanSingleLine(saved.DetailText, 2_000, string.Empty);
+            var health = InputSafety.CleanSingleLine(saved.HealthText, 1_000, string.Empty);
             var progress = double.IsFinite(saved.Progress) ? Math.Clamp(saved.Progress, 0, 100) : 0;
             if (state is QueueItemState.Downloading or QueueItemState.Converting)
             {
                 state = QueueItemState.Queued;
                 progress = 0;
-                detail = "Interrupted session · ready to resume";
-                health = "Partial download data will be reused when available";
+                detail = L.T("detail.interrupted");
+                health = L.T("health.partialReusable");
                 interrupted = true;
             }
 
@@ -81,24 +83,28 @@ public static class QueueCheckpointStore
                 ? Math.Clamp(source.DurationSeconds, 0, TimeSpan.FromDays(365).TotalSeconds)
                 : 0;
             var video = new VideoInfo(
-                Limit(source.Id, 200, "unknown"),
-                source.Url,
-                Limit(source.Title, 1_000, "Untitled video"),
-                Limit(source.Creator, 500, "Unknown creator"),
+                source.Id,
+                InputSafety.CanonicalYouTubeVideoUrl(source.Id),
+                InputSafety.CleanSingleLine(source.Title, 1_000, L.T("fallback.untitled")),
+                InputSafety.CleanSingleLine(source.Creator, 500, L.T("fallback.creator")),
                 duration,
-                LimitNullable(source.UploadDate, 32),
-                Uri.TryCreate(source.ThumbnailUrl, UriKind.Absolute, out _) ? source.ThumbnailUrl : null,
+                InputSafety.CleanSingleLine(source.UploadDate, 32, string.Empty),
+                InputSafety.SafeThumbnailUrl(source.ThumbnailUrl),
                 Math.Clamp(source.ChapterCount, 0, 10_000));
-            var addedAt = saved.AddedAt.Year >= 2000 ? saved.AddedAt : DateTimeOffset.Now;
+            var addedAt = IsPlausibleTimestamp(saved.AddedAt, now) ? saved.AddedAt : now;
             var item = new QueueItem { Video = video, AddedAt = addedAt };
-            item.Restore(state, progress, detail, health, saved.OutputPath, saved.FinishedAt);
+            var outputPath = saved.OutputPath is { Length: <= 32_767 } && OutputPathResolver.IsCandidatePath(video.Id, saved.OutputPath)
+                ? saved.OutputPath
+                : null;
+            DateTimeOffset? finishedAt = saved.FinishedAt is { } finished && IsPlausibleTimestamp(finished, now) ? finished : null;
+            item.Restore(state, progress, detail, health, outputPath, finishedAt);
             var visibleOrder = saved.Visible
                 ? saved.VisibleOrder.GetValueOrDefault(fallbackVisibleOrder++)
                 : int.MaxValue;
             restored.Add(new RestoredQueueItem(
                 item,
                 saved.Visible,
-                Math.Clamp(visibleOrder, 0, MaximumRestoredItems - 1)));
+                Math.Clamp(visibleOrder, 0, MaximumItems - 1)));
         }
 
         return new RestoredQueue(restored, checkpoint.RequiresResume || interrupted);
@@ -122,7 +128,7 @@ public static class QueueCheckpointStore
         var checkpoint = new QueueCheckpoint
         {
             RequiresResume = requiresResume,
-            Items = sessionItems.Select(item => new QueueCheckpointItem
+            Items = sessionItems.Take(MaximumItems).Select(item => new QueueCheckpointItem
             {
                 Video = item.Video,
                 State = item.State,
@@ -148,12 +154,6 @@ public static class QueueCheckpointStore
         File.Move(temporaryPath, filePath, overwrite: true);
     }
 
-    private static string Limit(string? value, int maximumLength, string fallback)
-    {
-        if (string.IsNullOrWhiteSpace(value)) return fallback;
-        return value.Length <= maximumLength ? value : value[..maximumLength];
-    }
-
-    private static string? LimitNullable(string? value, int maximumLength) =>
-        string.IsNullOrWhiteSpace(value) ? null : value.Length <= maximumLength ? value : value[..maximumLength];
+    private static bool IsPlausibleTimestamp(DateTimeOffset value, DateTimeOffset now) =>
+        value.Year >= 2000 && value <= now.AddDays(1);
 }

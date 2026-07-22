@@ -1,22 +1,42 @@
-# VoxVault MP3 1.4.0
+# VoxVault Media 2.2.0
 
-- Added exact live queue totals: done, remaining, saved, archived, failed, cancelled, active, waiting, and total.
-- Added an honest overall queue-processing bar and known remaining audio runtime.
-- Added **Prioritize failed** to move failed/cancelled entries ahead of untouched playlist items for the next run.
-- Progress logs now include the same done/remaining summary shown in the application.
-- Preserved visible queue order in restart checkpoints, including prioritized retries.
+- Added **집계 초기화 / Reset totals** beside the overall queue progress. It clears terminal session totals and finished rows after confirmation while preserving waiting items, downloaded files, and duplicate-protection archives.
+- The reset remains available after **Clear finished**, survives localization changes, is disabled during active work, and is persisted immediately.
+- Canonicalized every inspected and downloaded playlist entry back to an HTTPS YouTube watch URL and rejected malformed video IDs, credentials, custom ports, and non-YouTube metadata URLs.
+- Restricted thumbnails to approved HTTPS YouTube/Google image hosts and sanitized remote titles, creators, errors, and log fields to one line with strict length bounds.
+- Hardened completed-file launch against checkpoint tampering, device paths, alternate data streams, unrelated media paths, and Unicode console-path damage by requiring the expected `[YouTube ID]` suffix.
+- Disabled external yt-dlp plugin directories, bounded inspection/error output, added socket timeouts, and capped session history at 5,000 entries.
+- Hardened engine setup with approved redirect hosts, exact release size checks, 1 GiB download limits, 4 GiB/50,000-entry extraction limits, zip-slip and symlink rejection, unique executable discovery, bounded release metadata, and tool-version timeouts.
+- Expanded offline regression coverage for reset behavior, URL canonicalization, metadata/log injection, thumbnail allowlisting, Unicode video/audio lookup, mismatched media IDs, archive traversal, download-host allowlisting, XAML wiring, and compact layout.
 
-## Earlier 1.x foundation
+## 2.1.1
 
-- Renamed StoryVault MP3 to VoxVault MP3.
-- Added automatic migration for existing settings and media-engine files.
-- Preserved legacy duplicate archives while using `.voxvault-archive.txt` for new folders.
-- Added SHA-256 verification for yt-dlp, Deno, and FFmpeg release downloads.
-- Added a 1,000-entry playlist safety limit.
-- Fixed **Clear finished** during active playlist downloads.
-- Added on-demand partial/final UTF-8 conversion reports through **Save progress log**.
-- Added safe **Pause queue / Resume queue** behavior between videos.
-- Added atomic queue checkpoints so paused or interrupted playlists survive application exits, Windows shutdowns, and unexpected restarts.
-- Added an original brass-and-iron VoxVault Windows icon and embedded it in both editions.
-- Retained ordered video/playlist URL queueing, readable light UI, and honest conversion activity reporting from 1.1.
-- Published Standalone and Lite Windows x64 editions.
+- Fixed **Launch video / Launch audio** for Korean and other Unicode filenames. The app now resolves the actual file by its immutable YouTube video ID instead of trusting a console-rendered filename.
+- Existing completed queue rows with a damaged saved filename repair themselves when **Launch** or **Output folder** is clicked; no redownload is required.
+- Added real-filesystem regression coverage for Korean/special-character MP4 and MP3 output paths.
+
+## 2.1.0
+
+- Added **Launch video / Launch audio** to every successfully completed queue row.
+- Added a per-item **Output folder** button.
+- Added a Korean/English first-run guide covering engine setup, save settings, URL inspection, and queue start.
+- Added a permanent **Quick guide** header button so the walkthrough can be reopened.
+- Added an About section with author **U Bin Kim / 김유빈**, version number, app-data location, and the first-opened timestamp for that computer.
+- Compacted the complete interface into one page without a settings scrollbar, verified down to 1040×680.
+- Restricted launch actions to the seven supported media extensions and handles missing/moved files safely.
+- Hardened local settings and recovered checkpoints with size, length, timestamp, full-path, and extension validation plus safer settings-file replacement.
+
+## 2.0 foundation
+
+- Expanded the app from MP3-only output to Video and Audio modes.
+- Added MP4, MKV, WebM, MP3, M4A, Opus, and WAV output.
+- Added practical video-resolution and audio-quality presets with beginner-friendly descriptions.
+- Added a Korean-first UI and live Korean/English switching.
+- Changed duplicate tracking to separate media-kind/format archives, while retaining legacy MP3 history.
+- Preserved ordered playlists, honest progress, activity/stall messaging, pause/recovery, partial logs, retry prioritization, and Clear finished.
+- Renamed Windows binaries to `VoxVaultMedia-Standalone.exe` and `VoxVaultMedia-Lite.exe`.
+- Migrates prior VoxVault MP3 and StoryVault settings and engine installations.
+
+## Compatibility note
+
+MP4 prefers widely compatible streams and may invoke FFmpeg conversion when the source codecs do not fit MP4. MKV usually avoids unnecessary transcoding. WebM and WAV can be significantly larger or slower depending on the source.

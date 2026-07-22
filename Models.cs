@@ -47,6 +47,21 @@ public enum QueueItemState
     Cancelled
 }
 
+public enum MediaKind
+{
+    Video,
+    Audio
+}
+
+public enum DownloadStage
+{
+    Downloading,
+    Converting,
+    Finalizing,
+    Completed,
+    Skipped
+}
+
 public sealed class QueueItem : INotifyPropertyChanged
 {
     private double _progress;
@@ -81,6 +96,7 @@ public sealed class QueueItem : INotifyPropertyChanged
             {
                 OnPropertyChanged(nameof(StatusText));
                 OnPropertyChanged(nameof(IsFinished));
+                OnPropertyChanged(nameof(HasLaunchableOutput));
                 FinishedAt = IsFinished ? DateTimeOffset.Now : null;
             }
         }
@@ -108,13 +124,39 @@ public sealed class QueueItem : INotifyPropertyChanged
         }
     }
 
-    public string ProgressLabel => IsIndeterminate ? "Working…" : $"{Progress:0}%";
+    public string ProgressLabel => IsIndeterminate ? L.T("working") : $"{Progress:0}%";
 
     public string? OutputPath
     {
         get => _outputPath;
-        set => SetField(ref _outputPath, value);
+        set
+        {
+            if (SetField(ref _outputPath, value))
+            {
+                OnPropertyChanged(nameof(HasLaunchableOutput));
+                OnPropertyChanged(nameof(LaunchOutputText));
+                OnPropertyChanged(nameof(OpenOutputLocationText));
+            }
+        }
     }
+
+    public bool HasLaunchableOutput => State == QueueItemState.Completed && OutputPathResolver.IsCandidatePath(Video.Id, OutputPath);
+
+    public string LaunchOutputText
+    {
+        get
+        {
+            var extension = Path.GetExtension(OutputPath ?? string.Empty);
+            return extension.Equals(".mp3", StringComparison.OrdinalIgnoreCase) ||
+                   extension.Equals(".m4a", StringComparison.OrdinalIgnoreCase) ||
+                   extension.Equals(".opus", StringComparison.OrdinalIgnoreCase) ||
+                   extension.Equals(".wav", StringComparison.OrdinalIgnoreCase)
+                ? L.T("output.launchAudio")
+                : L.T("output.launchVideo");
+        }
+    }
+
+    public string OpenOutputLocationText => L.T("output.openLocation");
 
     public DateTimeOffset? FinishedAt
     {
@@ -124,13 +166,13 @@ public sealed class QueueItem : INotifyPropertyChanged
 
     public string StatusText => State switch
     {
-        QueueItemState.Queued => "Queued",
-        QueueItemState.Downloading => "Downloading",
-        QueueItemState.Converting => "Converting to MP3",
-        QueueItemState.Completed => "Saved",
-        QueueItemState.Skipped => "Already archived",
-        QueueItemState.Failed => "Failed",
-        QueueItemState.Cancelled => "Cancelled",
+        QueueItemState.Queued => L.T("state.queued"),
+        QueueItemState.Downloading => L.T("state.downloading"),
+        QueueItemState.Converting => L.T("state.converting"),
+        QueueItemState.Completed => L.T("state.completed"),
+        QueueItemState.Skipped => L.T("state.skipped"),
+        QueueItemState.Failed => L.T("state.failed"),
+        QueueItemState.Cancelled => L.T("state.cancelled"),
         _ => State.ToString()
     };
 
@@ -163,6 +205,33 @@ public sealed class QueueItem : INotifyPropertyChanged
         FinishedAt = finishedAt;
     }
 
+    public void RefreshLocalizedText()
+    {
+        OnPropertyChanged(nameof(StatusText));
+        OnPropertyChanged(nameof(ProgressLabel));
+        OnPropertyChanged(nameof(LaunchOutputText));
+        OnPropertyChanged(nameof(OpenOutputLocationText));
+    }
+
+    public static bool IsSupportedMediaPath(string? path)
+    {
+        if (string.IsNullOrWhiteSpace(path)) return false;
+        try
+        {
+            if (!Path.IsPathFullyQualified(path)) return false;
+            var fullPath = Path.GetFullPath(path);
+            if (fullPath.StartsWith(@"\\?\", StringComparison.Ordinal) ||
+                fullPath.StartsWith(@"\\.\", StringComparison.Ordinal)) return false;
+            var searchFrom = fullPath.Length >= 2 && fullPath[1] == ':' ? 2 : 0;
+            if (fullPath.IndexOf(':', searchFrom) >= 0) return false;
+            return Path.GetExtension(fullPath).ToLowerInvariant() is ".mp4" or ".mkv" or ".webm" or ".mp3" or ".m4a" or ".opus" or ".wav";
+        }
+        catch
+        {
+            return false;
+        }
+    }
+
     public event PropertyChangedEventHandler? PropertyChanged;
 
     private bool SetField<T>(ref T field, T value, [CallerMemberName] string? name = null)
@@ -179,12 +248,15 @@ public sealed class QueueItem : INotifyPropertyChanged
 
 public sealed record DownloadOptions(
     string OutputFolder,
-    string Quality,
+    MediaKind MediaKind,
+    string OutputFormat,
+    string VideoQuality,
+    string AudioQuality,
     bool EmbedMetadata,
     bool EmbedThumbnail,
     bool SplitChapters,
     bool SaveSidecars);
 
-public sealed record DownloadProgress(double Percent, string Stage, string Detail, bool IsIndeterminate = false);
+public sealed record DownloadProgress(double Percent, DownloadStage Stage, string Detail, bool IsIndeterminate = false);
 
 public sealed record DownloadResult(bool WasSkipped, string? OutputPath);

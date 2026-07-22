@@ -4,8 +4,8 @@
         xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
         xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
         mc:Ignorable="d"
-        Title="VoxVault MP3" Icon="Assets/VoxVault.ico" Width="1180" Height="780" MinWidth="980" MinHeight="680"
-        WindowStartupLocation="CenterScreen" Background="{StaticResource BgBrush}">
+        Title="VoxVault Media" Icon="Assets/VoxVault.ico" Width="1240" Height="780" MinWidth="1040" MinHeight="680"
+        WindowStartupLocation="CenterScreen" Background="{StaticResource BgBrush}" PreviewKeyDown="MainWindow_PreviewKeyDown">
     <Grid Background="{StaticResource BgBrush}">
         <Grid.RowDefinitions>
             <RowDefinition Height="Auto"/>
@@ -14,46 +14,52 @@
         </Grid.RowDefinitions>
 
         <!-- Header -->
-        <Grid Grid.Row="0" Margin="28,22,28,18">
+        <Grid Grid.Row="0" Margin="20,12,20,10">
             <Grid.ColumnDefinitions>
                 <ColumnDefinition Width="*"/>
                 <ColumnDefinition Width="Auto"/>
             </Grid.ColumnDefinitions>
             <StackPanel Orientation="Horizontal">
-                <Image Width="52" Height="52" Source="Assets/VoxVault-icon.png" Stretch="Uniform" Margin="0,0,12,0"/>
+                <Image Width="44" Height="44" Source="Assets/VoxVault-icon.png" Stretch="Uniform" Margin="0,0,10,0"/>
                 <StackPanel VerticalAlignment="Center">
                     <TextBlock Text="VOXVAULT" FontWeight="Bold" FontSize="19"/>
-                    <TextBlock Text="video &amp; playlist audio archive" Foreground="{StaticResource MutedBrush}" FontSize="12"/>
+                    <TextBlock x:Name="HeaderSubtitleText" Text="유튜브 영상·음원 보관 도구" Foreground="{StaticResource MutedBrush}" FontSize="12"/>
                 </StackPanel>
             </StackPanel>
-            <Border Grid.Column="1" CornerRadius="16" Background="{StaticResource SurfaceBrush}" BorderBrush="{StaticResource BorderBrush}" BorderThickness="1" Padding="12,7" VerticalAlignment="Center">
-                <StackPanel Orientation="Horizontal">
-                    <Ellipse x:Name="EngineDot" Width="8" Height="8" Fill="{StaticResource MutedBrush}" Margin="0,0,8,0"/>
-                    <TextBlock x:Name="EngineStatusText" Text="Checking engine…" Foreground="{StaticResource MutedBrush}" FontSize="12" VerticalAlignment="Center"/>
-                </StackPanel>
-            </Border>
+            <StackPanel Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Center">
+                <Button x:Name="AboutButton" Style="{StaticResource GhostButton}" Content="정보" Click="AboutButton_Click" Margin="0,0,4,0"/>
+                <Button x:Name="HelpButton" Style="{StaticResource GhostButton}" Content="처음 사용 안내" Click="HelpButton_Click" Margin="0,0,8,0"/>
+                <TextBlock x:Name="LanguageLabelText" Text="언어 / LANGUAGE" Foreground="{StaticResource MutedBrush}" FontSize="10" FontWeight="SemiBold" VerticalAlignment="Center" Margin="0,0,8,0"/>
+                <ComboBox x:Name="LanguageComboBox" Width="112" SelectionChanged="LanguageComboBox_SelectionChanged" Margin="0,0,12,0"/>
+                <Border CornerRadius="16" Background="{StaticResource SurfaceBrush}" BorderBrush="{StaticResource BorderBrush}" BorderThickness="1" Padding="12,7">
+                    <StackPanel Orientation="Horizontal">
+                        <Ellipse x:Name="EngineDot" Width="8" Height="8" Fill="{StaticResource MutedBrush}" Margin="0,0,8,0"/>
+                        <TextBlock x:Name="EngineStatusText" Text="확인 중…" Foreground="{StaticResource MutedBrush}" FontSize="12" VerticalAlignment="Center"/>
+                    </StackPanel>
+                </Border>
+            </StackPanel>
         </Grid>
 
-        <Grid Grid.Row="1" Margin="28,0,28,18">
+        <Grid Grid.Row="1" Margin="20,0,20,10">
             <Grid.ColumnDefinitions>
                 <ColumnDefinition Width="*"/>
-                <ColumnDefinition Width="18"/>
-                <ColumnDefinition Width="328"/>
+                <ColumnDefinition Width="12"/>
+                <ColumnDefinition Width="320"/>
             </Grid.ColumnDefinitions>
 
             <!-- Main column -->
             <Grid Grid.Column="0">
                 <Grid.RowDefinitions>
                     <RowDefinition Height="Auto"/>
-                    <RowDefinition Height="14"/>
+                    <RowDefinition Height="10"/>
                     <RowDefinition Height="*"/>
                 </Grid.RowDefinitions>
 
                 <Border Grid.Row="0" Style="{StaticResource CardStyle}">
                     <StackPanel>
-                        <TextBlock Text="Add YouTube videos" FontSize="17" FontWeight="SemiBold"/>
-                        <TextBlock Text="Paste a direct video or playlist URL. Playlist videos are queued in their published order."
-                                   Foreground="{StaticResource MutedBrush}" Margin="0,5,0,14" TextWrapping="Wrap"/>
+                        <TextBlock x:Name="AddHeadingText" Text="유튜브 주소 붙여넣기" FontSize="17" FontWeight="SemiBold"/>
+                        <TextBlock x:Name="AddHelpText" Text="영상 또는 재생목록 주소를 붙여넣으세요. 재생목록은 순서대로 하나씩 처리됩니다."
+                                   Foreground="{StaticResource MutedBrush}" Margin="0,3,0,8" TextWrapping="Wrap"/>
                         <Grid>
                             <Grid.ColumnDefinitions>
                                 <ColumnDefinition Width="*"/>
@@ -61,27 +67,27 @@
                                 <ColumnDefinition Width="Auto"/>
                             </Grid.ColumnDefinitions>
                             <TextBox x:Name="UrlTextBox" Grid.Column="0" ToolTip="YouTube URL" KeyDown="UrlTextBox_KeyDown"/>
-                            <Button x:Name="InspectButton" Grid.Column="2" Style="{StaticResource PrimaryButton}" Content="Inspect URL" Click="InspectButton_Click"/>
+                            <Button x:Name="InspectButton" Grid.Column="2" Style="{StaticResource PrimaryButton}" Content="주소 확인" Click="InspectButton_Click"/>
                         </Grid>
                         <TextBlock x:Name="UrlErrorText" Foreground="{StaticResource DangerBrush}" FontSize="12" Margin="2,7,0,0" Visibility="Collapsed" TextWrapping="Wrap"/>
 
-                        <Border x:Name="PreviewCard" Margin="0,16,0,0" Padding="12" CornerRadius="11" Background="{StaticResource FieldBrush}" BorderBrush="{StaticResource BorderBrush}" BorderThickness="1" Visibility="Collapsed">
+                        <Border x:Name="PreviewCard" Margin="0,9,0,0" Padding="9" CornerRadius="9" Background="{StaticResource FieldBrush}" BorderBrush="{StaticResource BorderBrush}" BorderThickness="1" Visibility="Collapsed">
                             <Grid>
                                 <Grid.ColumnDefinitions>
-                                    <ColumnDefinition Width="142"/>
-                                    <ColumnDefinition Width="14"/>
+                                    <ColumnDefinition Width="110"/>
+                                    <ColumnDefinition Width="10"/>
                                     <ColumnDefinition Width="*"/>
                                     <ColumnDefinition Width="Auto"/>
                                 </Grid.ColumnDefinitions>
-                                <Border Width="142" Height="80" CornerRadius="8" ClipToBounds="True" Background="#1D2938">
+                                <Border Width="110" Height="62" CornerRadius="7" ClipToBounds="True" Background="#1D2938">
                                     <Image x:Name="PreviewImage" Stretch="UniformToFill"/>
                                 </Border>
                                 <StackPanel Grid.Column="2" VerticalAlignment="Center">
-                                    <TextBlock x:Name="PreviewTitle" FontWeight="SemiBold" FontSize="14" TextWrapping="Wrap" MaxHeight="42"/>
-                                    <TextBlock x:Name="PreviewMeta" Foreground="{StaticResource MutedBrush}" FontSize="12" Margin="0,6,0,0" TextWrapping="Wrap"/>
-                                    <TextBlock x:Name="PreviewChapters" Foreground="{StaticResource GoodBrush}" FontSize="12" Margin="0,4,0,0"/>
+                                    <TextBlock x:Name="PreviewTitle" FontWeight="SemiBold" FontSize="13" TextWrapping="Wrap" MaxHeight="36"/>
+                                    <TextBlock x:Name="PreviewMeta" Foreground="{StaticResource MutedBrush}" FontSize="11" Margin="0,3,0,0" TextWrapping="Wrap"/>
+                                    <TextBlock x:Name="PreviewChapters" Foreground="{StaticResource GoodBrush}" FontSize="11" Margin="0,2,0,0"/>
                                 </StackPanel>
-                                <Button x:Name="AddQueueButton" Grid.Column="3" Style="{StaticResource SecondaryButton}" Content="Add to queue" Margin="12,0,0,0" VerticalAlignment="Center" Click="AddQueueButton_Click"/>
+                                <Button x:Name="AddQueueButton" Grid.Column="3" Style="{StaticResource SecondaryButton}" Content="대기열에 추가" Margin="12,0,0,0" VerticalAlignment="Center" Click="AddQueueButton_Click"/>
                             </Grid>
                         </Border>
                     </StackPanel>
@@ -101,41 +107,49 @@
                                 <ColumnDefinition Width="Auto"/>
                             </Grid.ColumnDefinitions>
                             <StackPanel Orientation="Horizontal">
-                                <TextBlock Text="Download queue" FontSize="17" FontWeight="SemiBold"/>
+                                <TextBlock x:Name="QueueHeadingText" Text="다운로드 대기열" FontSize="17" FontWeight="SemiBold"/>
                                 <Border Background="{StaticResource AccentDarkBrush}" CornerRadius="10" Padding="8,2" Margin="9,0,0,0" VerticalAlignment="Center">
                                     <TextBlock x:Name="QueueCountText" Text="0" Foreground="{StaticResource AccentBrush}" FontSize="11" FontWeight="SemiBold"/>
                                 </Border>
                             </StackPanel>
                             <StackPanel Grid.Column="1" Orientation="Horizontal">
-                                <Button x:Name="RetryFailedButton" Style="{StaticResource GhostButton}" Content="Prioritize failed" Click="RetryFailedButton_Click" Margin="0,0,6,0" IsEnabled="False"/>
-                                <Button x:Name="ExportLogButton" Style="{StaticResource GhostButton}" Content="Save progress log" Click="ExportLogButton_Click" Margin="0,0,6,0"/>
-                                <Button x:Name="ClearCompletedButton" Style="{StaticResource GhostButton}" Content="Clear finished" Click="ClearCompletedButton_Click"/>
+                                <Button x:Name="RetryFailedButton" Style="{StaticResource GhostButton}" Content="실패 항목 먼저" Click="RetryFailedButton_Click" Margin="0,0,6,0" IsEnabled="False"/>
+                                <Button x:Name="ExportLogButton" Style="{StaticResource GhostButton}" Content="진행 기록 저장" Click="ExportLogButton_Click" Margin="0,0,6,0"/>
+                                <Button x:Name="ClearCompletedButton" Style="{StaticResource GhostButton}" Content="완료 항목 지우기" Click="ClearCompletedButton_Click"/>
                             </StackPanel>
                         </Grid>
 
-                        <StackPanel Grid.Row="1" Margin="0,11,0,5">
+                        <StackPanel Grid.Row="1" Margin="0,7,0,3">
                             <Grid>
-                                <TextBlock x:Name="OverallProgressText" Text="0 done / 0 remaining" FontWeight="SemiBold"/>
-                                <TextBlock x:Name="OverallPercentText" Text="0%" Foreground="{StaticResource MutedBrush}" HorizontalAlignment="Right"/>
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="*"/>
+                                    <ColumnDefinition Width="Auto"/>
+                                    <ColumnDefinition Width="Auto"/>
+                                </Grid.ColumnDefinitions>
+                                <TextBlock x:Name="OverallProgressText" Text="0 done / 0 remaining" FontWeight="SemiBold" VerticalAlignment="Center"/>
+                                <TextBlock x:Name="OverallPercentText" Grid.Column="1" Text="0%" Foreground="{StaticResource MutedBrush}" VerticalAlignment="Center"/>
+                                <Button x:Name="ResetSessionButton" Grid.Column="2" Style="{StaticResource GhostButton}" Content="집계 초기화"
+                                        Click="ResetSessionButton_Click" Margin="12,0,0,0" IsEnabled="False"/>
                             </Grid>
                             <ProgressBar x:Name="OverallProgressBar" Value="0" Maximum="100" Margin="0,6,0,0"/>
-                            <TextBlock x:Name="QueueBreakdownText" Text="0 saved · 0 archived · 0 failed · 0 cancelled · 0 active · 0 waiting · 0 total"
+                            <TextBlock x:Name="QueueBreakdownText" Text="저장 0 · 기존 파일 0 · 실패 0 · 중지 0 · 처리 중 0 · 대기 0 · 전체 0"
                                        Foreground="{StaticResource MutedBrush}" FontSize="10" Margin="0,5,0,0" TextWrapping="Wrap"/>
                         </StackPanel>
 
                         <Grid Grid.Row="2">
-                            <TextBlock x:Name="EmptyQueueText" Text="Your queue is empty. Inspect a URL, then add it here."
+                            <TextBlock x:Name="EmptyQueueText" Text="대기열이 비어 있습니다. 주소를 확인한 뒤 대기열에 추가하세요."
                                        Foreground="{StaticResource MutedBrush}" HorizontalAlignment="Center" VerticalAlignment="Center"/>
                             <ScrollViewer VerticalScrollBarVisibility="Auto">
                                 <ItemsControl x:Name="QueueItemsControl">
                                     <ItemsControl.ItemTemplate>
                                         <DataTemplate>
-                                            <Border BorderBrush="{StaticResource BorderBrush}" BorderThickness="0,0,0,1" Padding="0,11">
+                                            <Border BorderBrush="{StaticResource BorderBrush}" BorderThickness="0,0,0,1" Padding="0,7">
                                                 <Grid>
                                                     <Grid.ColumnDefinitions>
                                                         <ColumnDefinition Width="*"/>
-                                                        <ColumnDefinition Width="105"/>
-                                                        <ColumnDefinition Width="30"/>
+                                                        <ColumnDefinition Width="52"/>
+                                                        <ColumnDefinition Width="Auto"/>
+                                                        <ColumnDefinition Width="26"/>
                                                     </Grid.ColumnDefinitions>
                                                     <StackPanel>
                                                         <TextBlock Text="{Binding Title}" FontWeight="SemiBold" TextTrimming="CharacterEllipsis"/>
@@ -150,7 +164,21 @@
                                                         <TextBlock Text="{Binding HealthText}" Foreground="{StaticResource MutedBrush}" FontSize="10" Margin="0,5,0,0"/>
                                                     </StackPanel>
                                                     <TextBlock Grid.Column="1" Text="{Binding ProgressLabel}" Foreground="{StaticResource MutedBrush}" HorizontalAlignment="Right" VerticalAlignment="Center"/>
-                                                    <Button Grid.Column="2" Style="{StaticResource GhostButton}" Content="×" FontSize="18" Padding="2" Tag="{Binding}" Click="RemoveQueueItem_Click" ToolTip="Remove"/>
+                                                    <StackPanel Grid.Column="2" Orientation="Horizontal" VerticalAlignment="Center" Margin="6,0,4,0">
+                                                        <StackPanel.Style>
+                                                            <Style TargetType="StackPanel">
+                                                                <Setter Property="Visibility" Value="Collapsed"/>
+                                                                <Style.Triggers>
+                                                                    <DataTrigger Binding="{Binding HasLaunchableOutput}" Value="True">
+                                                                        <Setter Property="Visibility" Value="Visible"/>
+                                                                    </DataTrigger>
+                                                                </Style.Triggers>
+                                                            </Style>
+                                                        </StackPanel.Style>
+                                                        <Button Style="{StaticResource QueueActionButton}" Content="{Binding LaunchOutputText}" Tag="{Binding}" Click="LaunchOutput_Click"/>
+                                                        <Button Style="{StaticResource QueueActionButton}" Content="{Binding OpenOutputLocationText}" Tag="{Binding}" Click="OpenItemFolder_Click"/>
+                                                    </StackPanel>
+                                                    <Button Grid.Column="3" Style="{StaticResource GhostButton}" Content="×" FontSize="18" Padding="2" Tag="{Binding}" Click="RemoveQueueItem_Click" ToolTip="제거 / Remove"/>
                                                 </Grid>
                                             </Border>
                                         </DataTemplate>
@@ -159,7 +187,7 @@
                             </ScrollViewer>
                         </Grid>
 
-                        <Grid Grid.Row="3" Margin="0,14,0,0">
+                        <Grid Grid.Row="3" Margin="0,8,0,0">
                             <Grid.ColumnDefinitions>
                                 <ColumnDefinition Width="*"/>
                                 <ColumnDefinition Width="Auto"/>
@@ -168,22 +196,22 @@
                                 <ColumnDefinition Width="10"/>
                                 <ColumnDefinition Width="Auto"/>
                             </Grid.ColumnDefinitions>
-                            <TextBlock x:Name="QueueSummaryText" Text="Ready when you are" Foreground="{StaticResource MutedBrush}" VerticalAlignment="Center"/>
-                            <Button x:Name="PauseButton" Grid.Column="1" Style="{StaticResource SecondaryButton}" Content="Pause queue" Click="PauseButton_Click" IsEnabled="False"/>
-                            <Button x:Name="CancelButton" Grid.Column="3" Style="{StaticResource SecondaryButton}" Content="Cancel" Click="CancelButton_Click" IsEnabled="False"/>
-                            <Button x:Name="StartButton" Grid.Column="5" Style="{StaticResource PrimaryButton}" Content="Download queue" Click="StartButton_Click" IsEnabled="False"/>
+                            <TextBlock x:Name="QueueSummaryText" Text="준비되었습니다" Foreground="{StaticResource MutedBrush}" VerticalAlignment="Center"/>
+                            <Button x:Name="PauseButton" Grid.Column="1" Style="{StaticResource SecondaryButton}" Content="대기열 일시정지" Click="PauseButton_Click" IsEnabled="False"/>
+                            <Button x:Name="CancelButton" Grid.Column="3" Style="{StaticResource SecondaryButton}" Content="중지" Click="CancelButton_Click" IsEnabled="False"/>
+                            <Button x:Name="StartButton" Grid.Column="5" Style="{StaticResource PrimaryButton}" Content="다운로드 시작" Click="StartButton_Click" IsEnabled="False"/>
                         </Grid>
                     </Grid>
                 </Border>
             </Grid>
 
             <!-- Settings column -->
-            <ScrollViewer Grid.Column="2" VerticalScrollBarVisibility="Auto">
+            <ScrollViewer x:Name="SettingsScrollViewer" Grid.Column="2" VerticalScrollBarVisibility="Disabled">
                 <StackPanel>
                     <Border Style="{StaticResource CardStyle}">
                         <StackPanel>
-                            <TextBlock Text="Archive settings" FontSize="17" FontWeight="SemiBold"/>
-                            <TextBlock Text="OUTPUT FOLDER" Foreground="{StaticResource MutedBrush}" FontSize="10" FontWeight="SemiBold" Margin="0,18,0,7"/>
+                            <TextBlock x:Name="SettingsHeadingText" Text="저장 설정" FontSize="17" FontWeight="SemiBold"/>
+                            <TextBlock x:Name="FolderLabelText" Text="저장 폴더" Foreground="{StaticResource MutedBrush}" FontSize="10" FontWeight="SemiBold" Margin="0,10,0,4"/>
                             <Grid>
                                 <Grid.ColumnDefinitions>
                                     <ColumnDefinition Width="*"/>
@@ -191,31 +219,50 @@
                                     <ColumnDefinition Width="Auto"/>
                                 </Grid.ColumnDefinitions>
                                 <TextBox x:Name="OutputFolderTextBox" IsReadOnly="True" FontSize="12"/>
-                                <Button Grid.Column="2" Style="{StaticResource SecondaryButton}" Content="Browse" Click="BrowseButton_Click" Padding="12,10"/>
+                                <Button x:Name="BrowseButton" Grid.Column="2" Style="{StaticResource SecondaryButton}" Content="찾아보기" Click="BrowseButton_Click" Padding="12,10"/>
                             </Grid>
 
-                            <TextBlock Text="MP3 QUALITY" Foreground="{StaticResource MutedBrush}" FontSize="10" FontWeight="SemiBold" Margin="0,18,0,7"/>
-                            <ComboBox x:Name="QualityComboBox" SelectedIndex="2">
-                                <ComboBoxItem Tag="128K">128 kbps · compact</ComboBoxItem>
-                                <ComboBoxItem Tag="192K">192 kbps · balanced</ComboBoxItem>
-                                <ComboBoxItem Tag="256K">256 kbps · high</ComboBoxItem>
-                                <ComboBoxItem Tag="320K">320 kbps · maximum</ComboBoxItem>
-                            </ComboBox>
+                            <TextBlock x:Name="MediaKindLabelText" Text="저장할 종류" Foreground="{StaticResource MutedBrush}" FontSize="10" FontWeight="SemiBold" Margin="0,10,0,4"/>
+                            <Border Background="{StaticResource FieldBrush}" BorderBrush="{StaticResource BorderBrush}" BorderThickness="1" CornerRadius="9" Padding="7">
+                                <Grid>
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="*"/>
+                                        <ColumnDefinition Width="1"/>
+                                        <ColumnDefinition Width="*"/>
+                                    </Grid.ColumnDefinitions>
+                                    <StackPanel Margin="4,0,10,0">
+                                        <RadioButton x:Name="VideoRadioButton" GroupName="MediaKind" Content="영상" IsChecked="True" Checked="MediaKind_Changed"/>
+                                        <TextBlock x:Name="VideoHelpText" Text="화면과 소리를 함께 저장" Foreground="{StaticResource MutedBrush}" FontSize="10" Margin="22,2,0,0" TextWrapping="Wrap"/>
+                                    </StackPanel>
+                                    <Border Grid.Column="1" Background="{StaticResource BorderBrush}"/>
+                                    <StackPanel Grid.Column="2" Margin="12,0,0,0">
+                                        <RadioButton x:Name="AudioRadioButton" GroupName="MediaKind" Content="음원" Checked="MediaKind_Changed"/>
+                                        <TextBlock x:Name="AudioHelpText" Text="소리만 작은 파일로 저장" Foreground="{StaticResource MutedBrush}" FontSize="10" Margin="22,2,0,0" TextWrapping="Wrap"/>
+                                    </StackPanel>
+                                </Grid>
+                            </Border>
 
-                            <TextBlock Text="LONG-FORM OPTIONS" Foreground="{StaticResource MutedBrush}" FontSize="10" FontWeight="SemiBold" Margin="0,18,0,5"/>
-                            <CheckBox x:Name="MetadataCheckBox" Content="Embed title, creator, and source metadata" IsChecked="True"/>
-                            <CheckBox x:Name="ThumbnailCheckBox" Content="Embed the video thumbnail as cover art" IsChecked="True"/>
-                            <CheckBox x:Name="ChaptersCheckBox" Content="Split chaptered stories into MP3 tracks" IsChecked="False"/>
-                            <CheckBox x:Name="SidecarsCheckBox" Content="Save source URL and details beside the MP3" IsChecked="True"/>
+                            <TextBlock x:Name="FormatLabelText" Text="파일 형식" Foreground="{StaticResource MutedBrush}" FontSize="10" FontWeight="SemiBold" Margin="0,9,0,4"/>
+                            <ComboBox x:Name="FormatComboBox" SelectionChanged="FormatComboBox_SelectionChanged"/>
 
-                            <Border Background="{StaticResource FieldBrush}" CornerRadius="9" Padding="11" Margin="0,15,0,0">
-                                <TextBlock Foreground="{StaticResource MutedBrush}" FontSize="11" TextWrapping="Wrap"
-                                           Text="Duplicate protection is always on. VoxVault records completed video IDs in a small archive file so the same source is not downloaded twice."/>
+                            <TextBlock x:Name="QualityLabelText" Text="화질" Foreground="{StaticResource MutedBrush}" FontSize="10" FontWeight="SemiBold" Margin="0,9,0,4"/>
+                            <ComboBox x:Name="QualityComboBox" SelectionChanged="QualityComboBox_SelectionChanged"/>
+                            <TextBlock x:Name="QualityHelpText" Text="WAV는 음질 선택이 필요 없습니다" Foreground="{StaticResource MutedBrush}" FontSize="10" Margin="2,5,0,0" Visibility="Collapsed"/>
+
+                            <TextBlock x:Name="OptionsLabelText" Text="추가 옵션" Foreground="{StaticResource MutedBrush}" FontSize="10" FontWeight="SemiBold" Margin="0,9,0,3"/>
+                            <CheckBox x:Name="MetadataCheckBox" Content="제목·채널·출처 정보를 파일에 저장" IsChecked="True"/>
+                            <CheckBox x:Name="ThumbnailCheckBox" Content="썸네일을 표지 이미지로 저장" IsChecked="True"/>
+                            <CheckBox x:Name="ChaptersCheckBox" Content="챕터가 있으면 음원 파일을 나누어 저장" IsChecked="False"/>
+                            <CheckBox x:Name="SidecarsCheckBox" Content="주소와 상세 정보를 별도 파일로 저장" IsChecked="True"/>
+
+                            <Border Background="{StaticResource FieldBrush}" CornerRadius="9" Padding="8" Margin="0,8,0,0">
+                                <TextBlock x:Name="DuplicateHelpText" Foreground="{StaticResource MutedBrush}" FontSize="11" TextWrapping="Wrap"
+                                           Text="중복 방지는 항상 켜져 있습니다. 같은 형식으로 저장된 영상은 다시 받지 않습니다."/>
                             </Border>
                         </StackPanel>
                     </Border>
 
-                    <Border Style="{StaticResource CardStyle}" Margin="0,14,0,0">
+                    <Border Style="{StaticResource CardStyle}" Margin="0,8,0,0">
                         <StackPanel>
                             <Grid>
                                 <Grid.ColumnDefinitions>
@@ -223,32 +270,109 @@
                                     <ColumnDefinition Width="Auto"/>
                                 </Grid.ColumnDefinitions>
                                 <StackPanel>
-                                    <TextBlock Text="Media engine" FontSize="15" FontWeight="SemiBold"/>
-                                    <TextBlock x:Name="EngineDetailText" Text="Checking components…" Foreground="{StaticResource MutedBrush}" FontSize="11" Margin="0,4,0,0" TextWrapping="Wrap"/>
+                                    <TextBlock x:Name="EngineHeadingText" Text="미디어 엔진" FontSize="15" FontWeight="SemiBold"/>
+                                    <TextBlock x:Name="EngineDetailText" Text="필요한 구성 요소를 확인하는 중…" Foreground="{StaticResource MutedBrush}" FontSize="11" Margin="0,4,0,0" TextWrapping="Wrap"/>
                                 </StackPanel>
-                                <Button x:Name="EngineButton" Grid.Column="1" Style="{StaticResource SecondaryButton}" Content="Set up" Padding="12,9" Click="EngineButton_Click"/>
+                                <Button x:Name="EngineButton" Grid.Column="1" Style="{StaticResource SecondaryButton}" Content="설치" Padding="12,9" Click="EngineButton_Click"/>
                             </Grid>
                             <ProgressBar x:Name="EngineProgressBar" Margin="0,13,0,0" Visibility="Collapsed"/>
                             <TextBlock x:Name="EngineProgressText" Foreground="{StaticResource MutedBrush}" FontSize="11" Margin="0,7,0,0" TextWrapping="Wrap" Visibility="Collapsed"/>
                         </StackPanel>
                     </Border>
 
-                    <TextBlock Text="Download only videos you own or have permission to archive. Availability also depends on YouTube and the uploader."
-                               Foreground="{StaticResource MutedBrush}" FontSize="10" TextWrapping="Wrap" Margin="4,13,4,0"/>
+                    <TextBlock x:Name="LegalText" Text="본인이 소유하거나 저장 허가를 받은 영상만 다운로드하세요."
+                               Foreground="{StaticResource MutedBrush}" FontSize="10" TextWrapping="Wrap" Margin="4,7,4,0"/>
                 </StackPanel>
             </ScrollViewer>
         </Grid>
 
         <!-- Status bar -->
-        <Border Grid.Row="2" Background="{StaticResource SurfaceBrush}" BorderBrush="{StaticResource BorderBrush}" BorderThickness="0,1,0,0" Padding="28,10">
+        <Border Grid.Row="2" Background="{StaticResource SurfaceBrush}" BorderBrush="{StaticResource BorderBrush}" BorderThickness="0,1,0,0" Padding="20,7">
             <Grid>
                 <Grid.ColumnDefinitions>
                     <ColumnDefinition Width="*"/>
                     <ColumnDefinition Width="Auto"/>
                 </Grid.ColumnDefinitions>
-                <TextBlock x:Name="StatusText" Text="Ready" Foreground="{StaticResource MutedBrush}" FontSize="11" TextTrimming="CharacterEllipsis"/>
-                <Button Grid.Column="1" Style="{StaticResource GhostButton}" Content="Open output folder" FontSize="11" Padding="6,0" Click="OpenOutputFolder_Click"/>
+                <TextBlock x:Name="StatusText" Text="준비되었습니다" Foreground="{StaticResource MutedBrush}" FontSize="11" TextTrimming="CharacterEllipsis"/>
+                <Button x:Name="OpenOutputFolderButton" Grid.Column="1" Style="{StaticResource GhostButton}" Content="저장 폴더 열기" FontSize="11" Padding="6,0" Click="OpenOutputFolder_Click"/>
             </Grid>
         </Border>
+
+        <!-- First-run guide overlay -->
+        <Grid x:Name="GettingStartedOverlay" Grid.RowSpan="3" Panel.ZIndex="100" Background="#990B1420" Visibility="Collapsed">
+            <Border Width="540" MaxHeight="620" Padding="24" CornerRadius="16" Background="{StaticResource SurfaceBrush}"
+                    BorderBrush="{StaticResource BorderBrush}" BorderThickness="1" HorizontalAlignment="Center" VerticalAlignment="Center">
+                <StackPanel>
+                    <TextBlock x:Name="GuideTitleText" Text="VoxVault를 처음 사용하시나요?" FontSize="23" FontWeight="Bold"/>
+                    <TextBlock x:Name="GuideIntroText" Text="세 단계만 따라 하면 영상이나 음원을 저장할 수 있습니다." Foreground="{StaticResource MutedBrush}" Margin="0,5,0,16"/>
+
+                    <Border Background="{StaticResource FieldBrush}" CornerRadius="10" Padding="13" Margin="0,0,0,8">
+                        <StackPanel>
+                            <TextBlock x:Name="GuideStep1TitleText" Text="1. 미디어 엔진 설치" FontWeight="SemiBold" FontSize="15"/>
+                            <TextBlock x:Name="GuideStep1BodyText" Text="처음 한 번 설치를 누르세요." Foreground="{StaticResource MutedBrush}" TextWrapping="Wrap" Margin="0,4,0,0"/>
+                        </StackPanel>
+                    </Border>
+                    <Border Background="{StaticResource FieldBrush}" CornerRadius="10" Padding="13" Margin="0,0,0,8">
+                        <StackPanel>
+                            <TextBlock x:Name="GuideStep2TitleText" Text="2. 저장 방법 선택" FontWeight="SemiBold" FontSize="15"/>
+                            <TextBlock x:Name="GuideStep2BodyText" Text="저장 폴더와 영상 또는 음원을 고르세요." Foreground="{StaticResource MutedBrush}" TextWrapping="Wrap" Margin="0,4,0,0"/>
+                        </StackPanel>
+                    </Border>
+                    <Border Background="{StaticResource FieldBrush}" CornerRadius="10" Padding="13">
+                        <StackPanel>
+                            <TextBlock x:Name="GuideStep3TitleText" Text="3. 유튜브 주소 붙여넣기" FontWeight="SemiBold" FontSize="15"/>
+                            <TextBlock x:Name="GuideStep3BodyText" Text="주소를 확인하고 대기열에 추가한 뒤 다운로드를 시작하세요." Foreground="{StaticResource MutedBrush}" TextWrapping="Wrap" Margin="0,4,0,0"/>
+                        </StackPanel>
+                    </Border>
+
+                    <TextBlock x:Name="GuideNoteText" Text="본인이 소유하거나 저장 허가를 받은 콘텐츠만 다운로드하세요." Foreground="{StaticResource DangerBrush}" FontSize="11" TextWrapping="Wrap" Margin="2,12,2,14"/>
+                    <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
+                        <Button x:Name="GuideDismissButton" Style="{StaticResource SecondaryButton}" Content="알겠습니다" Click="GuideDismissButton_Click" Margin="0,0,8,0"/>
+                        <Button x:Name="GuidePrimaryButton" Style="{StaticResource PrimaryButton}" Content="엔진 설치 시작" Click="GuidePrimaryButton_Click"/>
+                    </StackPanel>
+                </StackPanel>
+            </Border>
+        </Grid>
+
+        <!-- About overlay -->
+        <Grid x:Name="AboutOverlay" Grid.RowSpan="3" Panel.ZIndex="110" Background="#990B1420" Visibility="Collapsed">
+            <Border Width="500" Padding="24" CornerRadius="16" Background="{StaticResource SurfaceBrush}"
+                    BorderBrush="{StaticResource BorderBrush}" BorderThickness="1" HorizontalAlignment="Center" VerticalAlignment="Center">
+                <StackPanel>
+                    <StackPanel Orientation="Horizontal">
+                        <Image Width="54" Height="54" Source="Assets/VoxVault-icon.png" Stretch="Uniform" Margin="0,0,14,0"/>
+                        <StackPanel VerticalAlignment="Center">
+                            <TextBlock x:Name="AboutTitleText" Text="VoxVault Media 정보" FontSize="22" FontWeight="Bold"/>
+                            <TextBlock Text="VOXVAULT MEDIA" Foreground="{StaticResource MutedBrush}" FontSize="11" Margin="0,3,0,0"/>
+                        </StackPanel>
+                    </StackPanel>
+
+                    <Grid Margin="0,20,0,0">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="145"/>
+                            <ColumnDefinition Width="*"/>
+                        </Grid.ColumnDefinitions>
+                        <Grid.RowDefinitions>
+                            <RowDefinition Height="Auto"/>
+                            <RowDefinition Height="Auto"/>
+                            <RowDefinition Height="Auto"/>
+                            <RowDefinition Height="Auto"/>
+                        </Grid.RowDefinitions>
+                        <TextBlock x:Name="AboutAuthorLabelText" Text="제작자" Foreground="{StaticResource MutedBrush}" Margin="0,5"/>
+                        <TextBlock x:Name="AboutAuthorValueText" Grid.Column="1" Text="U Bin Kim / 김유빈" FontWeight="SemiBold" Margin="0,5"/>
+                        <TextBlock x:Name="AboutVersionLabelText" Grid.Row="1" Text="버전" Foreground="{StaticResource MutedBrush}" Margin="0,5"/>
+                        <TextBlock x:Name="AboutVersionValueText" Grid.Row="1" Grid.Column="1" Text="2.2.0" FontWeight="SemiBold" Margin="0,5"/>
+                        <TextBlock x:Name="AboutFirstOpenedLabelText" Grid.Row="2" Text="이 PC에서 처음 연 시각" Foreground="{StaticResource MutedBrush}" Margin="0,5"/>
+                        <TextBlock x:Name="AboutFirstOpenedValueText" Grid.Row="2" Grid.Column="1" Text="-" FontWeight="SemiBold" Margin="0,5" TextWrapping="Wrap"/>
+                        <TextBlock x:Name="AboutDataLabelText" Grid.Row="3" Text="앱 데이터 위치" Foreground="{StaticResource MutedBrush}" Margin="0,5"/>
+                        <TextBlock x:Name="AboutDataValueText" Grid.Row="3" Grid.Column="1" Text="%LOCALAPPDATA%\VoxVaultMedia" Margin="0,5" TextWrapping="Wrap"/>
+                    </Grid>
+
+                    <TextBlock x:Name="AboutFirstOpenedNoteText" Text="휴대용 프로그램이므로 별도 설치 날짜 대신 최초 실행 시각을 기록합니다."
+                               Foreground="{StaticResource MutedBrush}" FontSize="11" TextWrapping="Wrap" Margin="0,14,0,16"/>
+                    <Button x:Name="AboutCloseButton" Style="{StaticResource PrimaryButton}" Content="닫기" Click="AboutCloseButton_Click" HorizontalAlignment="Right"/>
+                </StackPanel>
+            </Border>
+        </Grid>
     </Grid>
 </Window>
