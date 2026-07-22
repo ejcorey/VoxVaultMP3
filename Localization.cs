@@ -186,6 +186,7 @@ public static class L
         ["log.added"] = new("추가 시각", "Added"),
         ["log.finished"] = new("완료 시각", "Finished"),
         ["log.output"] = new("저장 파일", "Output"),
+        ["log.size"] = new("파일 크기", "File size"),
         ["log.detail"] = new("상세", "Detail"),
         ["dialog.logTitle"] = new("VoxVault 진행 기록 저장", "Save VoxVault progress log"),
         ["dialog.logFilter"] = new("텍스트 기록 (*.txt)|*.txt|모든 파일 (*.*)|*.*", "Text report (*.txt)|*.txt|All files (*.*)|*.*"),

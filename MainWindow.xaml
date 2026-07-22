@@ -147,7 +147,7 @@
                                                 <Grid>
                                                     <Grid.ColumnDefinitions>
                                                         <ColumnDefinition Width="*"/>
-                                                        <ColumnDefinition Width="52"/>
+                                                        <ColumnDefinition Width="82"/>
                                                         <ColumnDefinition Width="Auto"/>
                                                         <ColumnDefinition Width="26"/>
                                                     </Grid.ColumnDefinitions>
@@ -163,7 +163,10 @@
                                                         <ProgressBar Value="{Binding Progress}" IsIndeterminate="{Binding IsIndeterminate}" Maximum="100" Margin="0,8,12,0"/>
                                                         <TextBlock Text="{Binding HealthText}" Foreground="{StaticResource MutedBrush}" FontSize="10" Margin="0,5,0,0"/>
                                                     </StackPanel>
-                                                    <TextBlock Grid.Column="1" Text="{Binding ProgressLabel}" Foreground="{StaticResource MutedBrush}" HorizontalAlignment="Right" VerticalAlignment="Center"/>
+                                                    <StackPanel Grid.Column="1" HorizontalAlignment="Right" VerticalAlignment="Center">
+                                                        <TextBlock Text="{Binding ProgressLabel}" Foreground="{StaticResource MutedBrush}" HorizontalAlignment="Right"/>
+                                                        <TextBlock Text="{Binding OutputSizeText}" Foreground="{StaticResource MutedBrush}" FontSize="10" Margin="0,3,0,0" HorizontalAlignment="Right"/>
+                                                    </StackPanel>
                                                     <StackPanel Grid.Column="2" Orientation="Horizontal" VerticalAlignment="Center" Margin="6,0,4,0">
                                                         <StackPanel.Style>
                                                             <Style TargetType="StackPanel">
@@ -361,7 +364,7 @@
                         <TextBlock x:Name="AboutAuthorLabelText" Text="제작자" Foreground="{StaticResource MutedBrush}" Margin="0,5"/>
                         <TextBlock x:Name="AboutAuthorValueText" Grid.Column="1" Text="U Bin Kim / 김유빈" FontWeight="SemiBold" Margin="0,5"/>
                         <TextBlock x:Name="AboutVersionLabelText" Grid.Row="1" Text="버전" Foreground="{StaticResource MutedBrush}" Margin="0,5"/>
-                        <TextBlock x:Name="AboutVersionValueText" Grid.Row="1" Grid.Column="1" Text="2.2.0" FontWeight="SemiBold" Margin="0,5"/>
+                        <TextBlock x:Name="AboutVersionValueText" Grid.Row="1" Grid.Column="1" Text="2.2.1" FontWeight="SemiBold" Margin="0,5"/>
                         <TextBlock x:Name="AboutFirstOpenedLabelText" Grid.Row="2" Text="이 PC에서 처음 연 시각" Foreground="{StaticResource MutedBrush}" Margin="0,5"/>
                         <TextBlock x:Name="AboutFirstOpenedValueText" Grid.Row="2" Grid.Column="1" Text="-" FontWeight="SemiBold" Margin="0,5" TextWrapping="Wrap"/>
                         <TextBlock x:Name="AboutDataLabelText" Grid.Row="3" Text="앱 데이터 위치" Foreground="{StaticResource MutedBrush}" Margin="0,5"/>

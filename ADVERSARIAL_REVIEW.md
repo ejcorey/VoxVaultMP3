@@ -1,4 +1,4 @@
-# Adversarial review — VoxVault Media 2.2.0
+# Adversarial review — VoxVault Media 2.2.1
 
 This review treats URLs, remote release assets, playlist metadata, filenames, subprocess output, and local state as untrusted inputs.
 

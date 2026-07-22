@@ -1,4 +1,11 @@
-# VoxVault Media 2.2.0
+# VoxVault Media 2.2.1
+
+- Completed video and audio rows now show the actual final file size directly beneath the 100% progress label.
+- File sizes are read from the finalized media file, saved in restart checkpoints, refreshed when a damaged Unicode path is repaired, and included in bilingual conversion logs.
+- Existing local completed items recover their current size on restart; restored network paths are not probed automatically.
+- Added regression coverage for byte formatting, zero-byte media, filesystem reads, checkpoint persistence, log output, WPF bindings, and both packaged EXEs.
+
+## 2.2.0
 
 - Added **집계 초기화 / Reset totals** beside the overall queue progress. It clears terminal session totals and finished rows after confirmation while preserving waiting items, downloaded files, and duplicate-protection archives.
 - The reset remains available after **Clear finished**, survives localization changes, is disabled during active work, and is persisted immediately.

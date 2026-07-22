@@ -70,6 +70,7 @@ public sealed class QueueItem : INotifyPropertyChanged
     private string _healthText = string.Empty;
     private bool _isIndeterminate;
     private string? _outputPath;
+    private long? _outputSizeBytes;
     private DateTimeOffset? _finishedAt;
 
     public required VideoInfo Video { get; init; }
@@ -140,6 +141,19 @@ public sealed class QueueItem : INotifyPropertyChanged
         }
     }
 
+    public long? OutputSizeBytes
+    {
+        get => _outputSizeBytes;
+        set
+        {
+            var normalized = value is >= 0 ? value : null;
+            if (SetField(ref _outputSizeBytes, normalized))
+                OnPropertyChanged(nameof(OutputSizeText));
+        }
+    }
+
+    public string OutputSizeText => OutputSizeBytes is { } bytes ? FormatFileSize(bytes) : string.Empty;
+
     public bool HasLaunchableOutput => State == QueueItemState.Completed && OutputPathResolver.IsCandidatePath(Video.Id, OutputPath);
 
     public string LaunchOutputText
@@ -186,6 +200,7 @@ public sealed class QueueItem : INotifyPropertyChanged
         HealthText = string.Empty;
         IsIndeterminate = false;
         OutputPath = null;
+        OutputSizeBytes = null;
     }
 
     public void Restore(
@@ -194,6 +209,7 @@ public sealed class QueueItem : INotifyPropertyChanged
         string detailText,
         string healthText,
         string? outputPath,
+        long? outputSizeBytes,
         DateTimeOffset? finishedAt)
     {
         State = state;
@@ -202,13 +218,51 @@ public sealed class QueueItem : INotifyPropertyChanged
         HealthText = healthText;
         IsIndeterminate = false;
         OutputPath = outputPath;
+        OutputSizeBytes = outputSizeBytes;
         FinishedAt = finishedAt;
+    }
+
+    public void RefreshOutputSizeFromDisk()
+    {
+        OutputSizeBytes = TryGetFileSize(OutputPath);
+    }
+
+    public static long? TryGetFileSize(string? path)
+    {
+        if (!IsSupportedMediaPath(path)) return null;
+        try
+        {
+            var file = new FileInfo(path!);
+            return file.Exists ? file.Length : null;
+        }
+        catch
+        {
+            return null;
+        }
+    }
+
+    public static string FormatFileSize(long bytes)
+    {
+        var safeBytes = Math.Max(0, bytes);
+        string[] units = ["B", "KB", "MB", "GB", "TB"];
+        var value = (double)safeBytes;
+        var unit = 0;
+        while (value >= 1024 && unit < units.Length - 1)
+        {
+            value /= 1024;
+            unit++;
+        }
+
+        return unit == 0
+            ? $"{safeBytes.ToString(L.Culture)} {units[unit]}"
+            : $"{value.ToString("0.#", L.Culture)} {units[unit]}";
     }
 
     public void RefreshLocalizedText()
     {
         OnPropertyChanged(nameof(StatusText));
         OnPropertyChanged(nameof(ProgressLabel));
+        OnPropertyChanged(nameof(OutputSizeText));
         OnPropertyChanged(nameof(LaunchOutputText));
         OnPropertyChanged(nameof(OpenOutputLocationText));
     }

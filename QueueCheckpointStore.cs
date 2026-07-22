@@ -17,6 +17,7 @@ public sealed class QueueCheckpointItem
     public string DetailText { get; set; } = string.Empty;
     public string HealthText { get; set; } = string.Empty;
     public string? OutputPath { get; set; }
+    public long? OutputSizeBytes { get; set; }
     public DateTimeOffset AddedAt { get; set; }
     public DateTimeOffset? FinishedAt { get; set; }
     public bool Visible { get; set; }
@@ -96,8 +97,11 @@ public static class QueueCheckpointStore
             var outputPath = saved.OutputPath is { Length: <= 32_767 } && OutputPathResolver.IsCandidatePath(video.Id, saved.OutputPath)
                 ? saved.OutputPath
                 : null;
+            var outputSizeBytes = saved.OutputSizeBytes is >= 0 ? saved.OutputSizeBytes : null;
+            if (outputPath is not null && TryGetLocalFileSize(outputPath) is { } currentSize)
+                outputSizeBytes = currentSize;
             DateTimeOffset? finishedAt = saved.FinishedAt is { } finished && IsPlausibleTimestamp(finished, now) ? finished : null;
-            item.Restore(state, progress, detail, health, outputPath, finishedAt);
+            item.Restore(state, progress, detail, health, outputPath, outputSizeBytes, finishedAt);
             var visibleOrder = saved.Visible
                 ? saved.VisibleOrder.GetValueOrDefault(fallbackVisibleOrder++)
                 : int.MaxValue;
@@ -136,6 +140,7 @@ public static class QueueCheckpointStore
                 DetailText = item.DetailText,
                 HealthText = item.HealthText,
                 OutputPath = item.OutputPath,
+                OutputSizeBytes = item.OutputSizeBytes,
                 AddedAt = item.AddedAt,
                 FinishedAt = item.FinishedAt,
                 Visible = visibleOrder.ContainsKey(item),
@@ -156,4 +161,12 @@ public static class QueueCheckpointStore
 
     private static bool IsPlausibleTimestamp(DateTimeOffset value, DateTimeOffset now) =>
         value.Year >= 2000 && value <= now.AddDays(1);
+
+    private static long? TryGetLocalFileSize(string path)
+    {
+        // Do not probe restored UNC/network paths during startup. A saved size is
+        // still displayed, while local files are refreshed from their current size.
+        if (path.StartsWith(@"\\", StringComparison.Ordinal)) return null;
+        return QueueItem.TryGetFileSize(path);
+    }
 }

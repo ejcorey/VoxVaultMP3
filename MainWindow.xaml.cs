@@ -392,6 +392,7 @@ public partial class MainWindow : Window
                 item.Progress = 100;
                 item.IsIndeterminate = false;
                 item.OutputPath = result.OutputPath;
+                item.RefreshOutputSizeFromDisk();
                 item.State = result.WasSkipped ? QueueItemState.Skipped : QueueItemState.Completed;
                 item.DetailText = result.WasSkipped ? L.T("progress.duplicate") : L.T("detail.ready", options.OutputFormat.ToUpperInvariant());
                 item.HealthText = result.WasSkipped ? L.T("health.noDownload") : L.T("health.finished");
@@ -589,6 +590,7 @@ public partial class MainWindow : Window
             return resolvedPath;
 
         item.OutputPath = resolvedPath;
+        item.RefreshOutputSizeFromDisk();
         SaveQueueCheckpoint();
         return resolvedPath;
     }
@@ -660,7 +662,7 @@ public partial class MainWindow : Window
         AboutAuthorLabelText.Text = L.T("about.authorLabel");
         AboutAuthorValueText.Text = L.T("about.author");
         AboutVersionLabelText.Text = L.T("about.versionLabel");
-        AboutVersionValueText.Text = System.Reflection.Assembly.GetExecutingAssembly().GetName().Version?.ToString(3) ?? "2.2.0";
+        AboutVersionValueText.Text = System.Reflection.Assembly.GetExecutingAssembly().GetName().Version?.ToString(3) ?? "2.2.1";
         AboutFirstOpenedLabelText.Text = L.T("about.firstOpenedLabel");
         AboutFirstOpenedValueText.Text = _firstOpenedAt.ToLocalTime().ToString(
             L.Current == AppLanguage.Korean ? "yyyy년 M월 d일 HH:mm" : "MMM d, yyyy h:mm tt", L.Culture);

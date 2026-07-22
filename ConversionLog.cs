@@ -50,6 +50,8 @@ public static class ConversionLog
                 text.AppendLine($"   {L.T("log.finished")}: {finished:yyyy-MM-dd HH:mm:ss zzz}");
             if (!string.IsNullOrWhiteSpace(item.OutputPath))
                 text.AppendLine($"   {L.T("log.output")}: {InputSafety.CleanSingleLine(item.OutputPath, 32_767, string.Empty)}");
+            if (item.OutputSizeBytes is not null)
+                text.AppendLine($"   {L.T("log.size")}: {item.OutputSizeText}");
             if (!string.IsNullOrWhiteSpace(item.DetailText))
                 text.AppendLine($"   {L.T("log.detail")}: {InputSafety.CleanSingleLine(item.DetailText, 2_000, string.Empty)}");
         }

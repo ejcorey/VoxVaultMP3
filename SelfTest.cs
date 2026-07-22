@@ -62,6 +62,8 @@ internal static class SelfTest
             if (QueueItem.IsSupportedMediaPath(@"\\?\C:\safe\video [abcdefghijk].mp4") ||
                 QueueItem.IsSupportedMediaPath(@"C:\safe\video.exe:stream.mp4")) return 71;
             completed.OutputPath = @"C:\safe\video [abcdefghijk].mp4";
+            completed.OutputSizeBytes = 1_572_864;
+            if (completed.OutputSizeText != "1.5 MB" || QueueItem.FormatFileSize(0) != "0 B") return 72;
             var failed = new QueueItem
             {
                 Video = new VideoInfo("failed12345", accepted[0], "Failed test", "Creator", 60, null, null, 0),
@@ -81,7 +83,8 @@ internal static class SelfTest
                 !report.Contains("Failed conversions: 1", StringComparison.Ordinal) ||
                 !report.Contains("[SUCCESS] Test", StringComparison.Ordinal) ||
                 !report.Contains("[FAILED] Failed test", StringComparison.Ordinal) ||
-                !report.Contains("Queue progress: 2 done / 1 remaining", StringComparison.Ordinal)) return 19;
+                !report.Contains("Queue progress: 2 done / 1 remaining", StringComparison.Ordinal) ||
+                !report.Contains("File size: 1.5 MB", StringComparison.Ordinal)) return 19;
 
             var resetSession = new List<QueueItem> { completed, failed, active };
             var resetVisible = new List<QueueItem> { completed, failed, active };
@@ -134,9 +137,11 @@ internal static class SelfTest
                 if (loaded is null || !loaded.RequiresResume || loaded.Items.Count != 2) return 42;
                 var ordered = QueueCheckpointStore.Materialize(loaded).Items.Where(item => item.Visible).OrderBy(item => item.VisibleOrder).ToList();
                 if (ordered.Count != 2 || ordered[0].Item.Title != "Active test" || ordered[0].Item.State != QueueItemState.Queued) return 43;
+                if (ordered[1].Item.OutputSizeBytes != 1_572_864 || ordered[1].Item.OutputSizeText != "1.5 MB") return 73;
 
                 File.WriteAllBytes(unicodeVideoPath, new byte[] { 0, 1, 2, 3 });
                 File.WriteAllBytes(unicodeAudioPath, new byte[] { 4, 5, 6, 7 });
+                if (QueueItem.TryGetFileSize(unicodeVideoPath) != 4) return 74;
                 var corruptedVideoPath = Path.Combine(directory, "  .. ' ' [.zipMBC] [n01TiROboGo].mp4");
                 var corruptedAudioPath = Path.Combine(directory, "   [audio123456].mp3");
                 var resolvedVideo = OutputPathResolver.Resolve(directory, "n01TiROboGo", "mp4", corruptedVideoPath);
@@ -189,7 +194,7 @@ internal static class SelfTest
             var window = new MainWindow();
             if (string.IsNullOrWhiteSpace(window.Title)) return 44;
             if (window.AboutAuthorValueText.Text != "U Bin Kim / 김유빈") return 50;
-            if (window.AboutVersionValueText.Text != "2.2.0") return 51;
+            if (window.AboutVersionValueText.Text != "2.2.1") return 51;
             if (string.IsNullOrWhiteSpace(window.AboutFirstOpenedValueText.Text)) return 52;
             window.Measure(new System.Windows.Size(1240, 780));
             window.Arrange(new System.Windows.Rect(0, 0, 1240, 780));
