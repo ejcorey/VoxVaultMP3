@@ -1,93 +1,97 @@
-# VoxVault MP3
+# VoxVault Media
 
-**A URL-driven YouTube video and playlist audio archive for Windows.**
+**한국어를 기본으로 제공하는 Windows용 YouTube 영상·음원 보관 도구입니다. English is available from the language menu.**
 
-VoxVault MP3 turns authorized YouTube videos into locally stored MP3 files. Paste a direct video or playlist URL, inspect it, add it to the queue, and let the app process entries one at a time. There is no keyword search, channel scraping, account system, advertising, or analytics.
+Paste a direct YouTube video or playlist URL, choose **Video** or **Audio only**, and process the queue one item at a time. The app has no keyword search, channel scraping, advertising, analytics, or account system.
 
-> Download only videos you created or have permission to archive. VoxVault does not bypass DRM, private-video access, account permissions, or regional restrictions.
+> Download only videos you created or have permission to archive. VoxVault does not bypass DRM, private-video access, sign-in, account permissions, or regional restrictions.
+
+## Formats
+
+- **Video:** MP4 (recommended), MKV, WebM
+- **Video quality:** Best available, 4K, 1440p, 1080p (default), 720p
+- **Audio only:** MP3 (recommended), M4A, Opus, WAV
+- **Audio quality:** 128, 192, 256 (default), or 320 kbps; WAV is uncompressed and ignores this setting
+
+MP4 prefers broadly compatible H.264/AAC media and uses FFmpeg when remuxing or conversion is required. MKV prioritizes preservation; WebM favors open WebM streams. Actual availability depends on the source video.
 
 ## Windows editions
 
-- **Standalone:** one larger `VoxVaultMP3-Standalone.exe`; includes the .NET 8 desktop runtime and works on 64-bit Windows 10/11 without a separate runtime installation.
-- **Lite:** one small `VoxVaultMP3-Lite.exe`; requires the [.NET 8 Desktop Runtime](https://dotnet.microsoft.com/download/dotnet/8.0) on the computer.
+- **Standalone:** `VoxVaultMedia-Standalone.exe`; includes the .NET 8 desktop runtime for 64-bit Windows 10/11.
+- **Lite:** `VoxVaultMedia-Lite.exe`; smaller, but requires the [.NET 8 Desktop Runtime](https://dotnet.microsoft.com/download/dotnet/8.0).
 
-Both editions have the same features. On first use, click **Set up** to install yt-dlp, FFmpeg, and Deno. Existing StoryVault MP3 settings and installed engine files are detected automatically.
+Both editions have identical app features. On first use, select **설치 / Set up** to install yt-dlp, FFmpeg, and Deno. Existing VoxVault MP3 and StoryVault settings/tools are detected automatically.
 
 ## Highlights
 
-- Direct YouTube video and playlist URLs.
-- Automatic playlist expansion in published order, up to 1,000 entries.
-- Sequential queue for unattended long-form archiving.
-- Live queue dashboard with exact **done / remaining** counts, saved/archived/failed/cancelled/active/waiting breakdown, total entries, and known audio runtime remaining.
-- Overall queue-processing bar that advances only when an entry reaches a terminal result; failures remain visibly separated from successful saves.
-- **Prioritize failed** moves failed and cancelled rows to the front for the next run while preserving their original relative order.
-- Safe **Pause queue / Resume queue** control. A pause waits for the current video to finish, then stops before the next item.
-- Crash- and shutdown-resistant queue checkpoints. Interrupted work reopens as a recovered paused queue, and yt-dlp can reuse partial `.part` downloads.
-- 128, 192, 256, or 320 kbps MP3 output.
-- Metadata and thumbnail cover-art embedding.
-- Optional chapter-track splitting.
-- Optional source `.url` and `.info.json` sidecars.
-- Retry, fragment retry, partial-download resume, and four concurrent media fragments.
-- Duplicate protection using `.voxvault-archive.txt`; legacy `.storyvault-archive.txt` files remain supported.
-- Honest progress reporting: measured download percentage, then an animated **Working…** state with the current FFmpeg operation.
+- Korean-first interface with an immediate Korean/English selector.
+- First-run three-step guide with a permanent **Quick guide** button; engine setup can start directly from the guide.
+- About section showing author **U Bin Kim / 김유빈**, the app version, and the first time VoxVault was opened on that PC.
+- Direct video and playlist URLs; playlists expand in order up to 1,000 entries, with a 5,000-item session safety ceiling.
+- Beginner-oriented Video/Audio, format, and quality choices with recommended defaults.
+- Sequential long-form queue with exact **done / remaining** counts and outcome breakdowns.
+- **Reset totals** clears completed/failed/cancelled session accounting after confirmation without deleting downloaded media, duplicate archives, or waiting work.
+- Safe pause between items and queue recovery after app exit, crash, Windows shutdown, or reboot.
+- Partial `.part` download reuse when supported by yt-dlp.
+- Measured network progress followed by an animated conversion/finalization state instead of a fake percentage.
 - Activity heartbeat and a **Possibly stalled** warning after 90 seconds without engine output.
-- **Clear finished** works while the playlist is still running and removes completed, failed, skipped, or cancelled rows without touching the active item.
-- **Save progress log** exports a UTF-8 `.txt` session report at any time, including successful, failed, active, waiting, skipped, and cleared items.
+- Progress-log export at any time, including cleared, completed, failed, active, and waiting items.
+- Completed rows provide **Launch video / Launch audio** and **Output folder** actions.
+- Completed rows show the actual finalized file size, and that size survives queue recovery and appears in exported progress logs.
+- Compact one-page layout verified at the minimum 1040×680 window size, with no settings-page scrollbar.
+- Retry prioritization and working **Clear finished** during an active playlist.
+- Per-format duplicate archives, so a prior MP3 does not block a new MP4 of the same source.
+- Optional metadata, thumbnails, source sidecars, and audio chapter splitting.
+- Tool downloads are verified against SHA-256 digests from GitHub release metadata.
 
 ## Quick start
 
-1. Download either Windows edition from the latest GitHub release.
-2. Run the executable.
-3. Click **Set up** in the Media engine card. Downloads are fetched from project-owned GitHub releases and verified against the SHA-256 digest published in GitHub release metadata before execution.
-4. Select an output folder and MP3 quality.
-5. Paste a direct YouTube video or playlist URL and select **Inspect URL**.
-6. Add the result to the queue and select **Download queue**.
-7. Use **Save progress log** at any point for a partial or final conversion report.
-8. Use **Pause queue** to stop safely between videos; **Resume queue** continues in order.
-9. If some entries fail, select **Prioritize failed** before the next run to retry them first.
-
-The default output folder for a fresh installation is `Music\VoxVault`.
+1. Run either Windows edition. The first-run guide explains the whole workflow.
+2. Choose **한국어** or **English** in the top-right menu.
+3. Select **엔진 설치 시작 / Set up engine now** in the guide, or **설치 / Set up** in the Media engine card once.
+4. Choose **영상 / Video** or **음원 / Audio only**.
+5. Choose a file format and quality; the recommended defaults are MP4 1080p and MP3 256 kbps.
+6. Paste a direct YouTube video or playlist URL and inspect it.
+7. Add the result to the queue, then start the download.
+8. Use Pause to stop safely after the current item, or save a progress log at any time.
+9. After a successful download, launch the media or open its output folder directly from the completed row.
 
 ## Progress behavior
 
-The queue dashboard reports exact entry counts, for example **140 done / 32 remaining**. “Done” means an entry reached a terminal result, including a clearly itemized failure or cancellation; it does not imply every entry converted successfully. The overall bar measures queue processing, while each active row reports media progress.
+The queue dashboard reports exact entry counts such as **140 done / 32 remaining**. “Done” means an entry reached a terminal result; saved, already archived, failed, and cancelled outcomes remain separately visible.
 
-Network retrieval displays a percentage, speed, and ETA when yt-dlp supplies them. yt-dlp does not expose a trustworthy live percentage from its FFmpeg child process, so conversion and final tagging deliberately use an indeterminate animated bar instead of a fake value. The queue row states the active operation and how recently the engine produced output. After 90 seconds of silence it reports **Possibly stalled** without automatically killing a potentially slow long-form conversion.
+Network retrieval shows percentage, speed, and ETA when provided by yt-dlp. FFmpeg post-processing does not always expose a trustworthy unified percentage through yt-dlp, so VoxVault shows the actual operation and an animated working bar. A 90-second silence warning is advisory: long 4K remuxes or transcodes can legitimately be quiet.
 
 ## Local data
 
-- New settings and engine files: `%LOCALAPPDATA%\VoxVaultMP3`
-- Legacy settings and engine files: `%LOCALAPPDATA%\StoryVaultMP3` (read automatically when the new location is empty)
-- MP3s, source sidecars, and the duplicate archive: the output directory selected by the user
-- Recoverable queue checkpoint: `%LOCALAPPDATA%\VoxVaultMP3\queue-session.json`
+- Settings, engine files, and queue checkpoint: `%LOCALAPPDATA%\VoxVaultMedia`
+- Legacy fallback locations: `%LOCALAPPDATA%\VoxVaultMP3` and `%LOCALAPPDATA%\StoryVaultMP3`
+- Media, optional sidecars, and per-format duplicate archives: the selected output folder
 
 ## Build from source
 
 Requirements: Windows, .NET 8 SDK, and PowerShell.
 
 ```powershell
-# Standalone single-file build
-dotnet publish .\VoxVaultMP3.csproj -c Release -r win-x64 --self-contained true `
-  -p:PublishSingleFile=true -p:IncludeNativeLibrariesForSelfExtract=true `
-  -p:EnableCompressionInSingleFile=true -o .\publish\standalone
-
-# Lite single-file build
-dotnet publish .\VoxVaultMP3.csproj -c Release -r win-x64 --self-contained false `
-  -p:PublishSingleFile=true -o .\publish\lite
+.\build.ps1 -Output .\artifacts
 ```
 
-The repository contains an automated `--self-test` mode covering URL validation, playlist recognition, duration formatting, and progress-label behavior.
+Run the built-in offline checks with:
+
+```powershell
+.\bin\Release\net8.0-windows\VoxVaultMedia.exe --self-test
+```
+
+The self-test covers URL/thumbnail allowlisting, playlist recognition and canonicalization, metadata/log injection resistance, all seven output formats, Unicode video/audio lookup, safe output launching, archive traversal rejection, queue reset/statistics, restart recovery, compiled XAML, and one-page layout at 1040×680 and 1240×780.
 
 ## Troubleshooting
 
-- **Setup fails an integrity check:** Do not bypass it. Retry later or verify that GitHub is accessible without a proxy modifying downloads.
-- **Already archived:** Remove only the matching video-ID line from the archive file if a deliberate re-download is required.
-- **Interrupted download:** Add the same URL again with the same output folder; `.part` data is normally resumed.
-- **Working… during conversion:** This is expected. Check the activity line; if it reports **Possibly stalled**, inspect `ffmpeg.exe` CPU/disk activity before cancelling.
-- **No chapter tracks:** Chapter splitting only applies when the creator supplied internal chapter metadata.
-- **Items disappeared after Clear finished:** They are removed only from the visible queue and remain included in **Save progress log** for the rest of the application session.
-- **Computer or app stopped mid-queue:** Reopen VoxVault. The saved queue is recovered in a paused state; select **Resume saved queue**. Any active item is safely returned to waiting and may reuse yt-dlp partial data.
-- **Pause does not stop the current video immediately:** This is intentional. Terminating yt-dlp or FFmpeg mid-write can leave avoidable cleanup work, so pause takes effect between items. Use **Cancel** only when the active process must be stopped.
-- **Overall bar reached 100% but failures are listed:** The bar measures entries processed, not successful conversions. Check the saved/failed breakdown, use **Save progress log**, then select **Prioritize failed** to put retryable rows first.
+- **Windows warns about the app:** builds are not Authenticode-signed; verify the file source before running.
+- **Engine setup fails an integrity check:** do not bypass it. Retry later or check whether a proxy is modifying downloads.
+- **Already archived:** duplicate history is separate for each media kind and format. Remove only the matching ID line if a deliberate repeat is required.
+- **Working during conversion:** check the activity line. MP4/WebM conversion and WAV output can require substantial time and disk space.
+- **Pause is not immediate:** pause takes effect safely between videos. Cancel is available when the active process must stop now.
+- **The app/computer stopped:** reopen VoxVault and select the recovered-queue resume button.
+- **Some videos failed:** export the progress log, prioritize failed items, update the engine, and retry.
 
-See [ADVERSARIAL_REVIEW.md](ADVERSARIAL_REVIEW.md) for the release threat review and residual risks.
+See [ADVERSARIAL_REVIEW.md](ADVERSARIAL_REVIEW.md) for security and reliability findings.

@@ -5,11 +5,11 @@
     <UseWPF>true</UseWPF>
     <Nullable>enable</Nullable>
     <ImplicitUsings>enable</ImplicitUsings>
-    <AssemblyName>VoxVaultMP3</AssemblyName>
+    <AssemblyName>VoxVaultMedia</AssemblyName>
     <RootNamespace>VoxVaultMP3</RootNamespace>
-    <Version>1.4.0</Version>
-    <Authors>VoxVault MP3</Authors>
-    <Description>A private, URL-only YouTube video and playlist MP3 archiver for authorized long-form content.</Description>
+    <Version>2.2.2</Version>
+    <Authors>VoxVault Media</Authors>
+    <Description>A Korean-first bilingual YouTube video, playlist, and audio archiver for authorized content.</Description>
     <ApplicationIcon>Assets\VoxVault.ico</ApplicationIcon>
   </PropertyGroup>
   <ItemGroup>

@@ -11,7 +11,7 @@ $lite = Join-Path $Output "lite"
 New-Item -ItemType Directory -Force -Path $standalone, $lite | Out-Null
 
 dotnet publish $project --configfile $nugetConfig -c Release -r win-x64 --self-contained true `
-    -p:AssemblyName=VoxVaultMP3-Standalone `
+    -p:AssemblyName=VoxVaultMedia-Standalone `
     -p:PublishSingleFile=true `
     -p:IncludeNativeLibrariesForSelfExtract=true `
     -p:EnableCompressionInSingleFile=true `
@@ -19,7 +19,7 @@ dotnet publish $project --configfile $nugetConfig -c Release -r win-x64 --self-c
 if ($LASTEXITCODE -ne 0) { throw "Standalone publish failed with exit code $LASTEXITCODE." }
 
 dotnet publish $project --configfile $nugetConfig -c Release -r win-x64 --self-contained false `
-    -p:AssemblyName=VoxVaultMP3-Lite `
+    -p:AssemblyName=VoxVaultMedia-Lite `
     -p:PublishSingleFile=true `
     -o $lite
 if ($LASTEXITCODE -ne 0) { throw "Lite publish failed with exit code $LASTEXITCODE." }

@@ -47,6 +47,21 @@ public enum QueueItemState
     Cancelled
 }
 
+public enum MediaKind
+{
+    Video,
+    Audio
+}
+
+public enum DownloadStage
+{
+    Downloading,
+    Converting,
+    Finalizing,
+    Completed,
+    Skipped
+}
+
 public sealed class QueueItem : INotifyPropertyChanged
 {
     private double _progress;
@@ -55,6 +70,7 @@ public sealed class QueueItem : INotifyPropertyChanged
     private string _healthText = string.Empty;
     private bool _isIndeterminate;
     private string? _outputPath;
+    private long? _outputSizeBytes;
     private DateTimeOffset? _finishedAt;
 
     public required VideoInfo Video { get; init; }
@@ -81,6 +97,7 @@ public sealed class QueueItem : INotifyPropertyChanged
             {
                 OnPropertyChanged(nameof(StatusText));
                 OnPropertyChanged(nameof(IsFinished));
+                OnPropertyChanged(nameof(HasLaunchableOutput));
                 FinishedAt = IsFinished ? DateTimeOffset.Now : null;
             }
         }
@@ -108,13 +125,52 @@ public sealed class QueueItem : INotifyPropertyChanged
         }
     }
 
-    public string ProgressLabel => IsIndeterminate ? "Working…" : $"{Progress:0}%";
+    public string ProgressLabel => IsIndeterminate ? L.T("working") : $"{Progress:0}%";
 
     public string? OutputPath
     {
         get => _outputPath;
-        set => SetField(ref _outputPath, value);
+        set
+        {
+            if (SetField(ref _outputPath, value))
+            {
+                OnPropertyChanged(nameof(HasLaunchableOutput));
+                OnPropertyChanged(nameof(LaunchOutputText));
+                OnPropertyChanged(nameof(OpenOutputLocationText));
+            }
+        }
     }
+
+    public long? OutputSizeBytes
+    {
+        get => _outputSizeBytes;
+        set
+        {
+            var normalized = value is >= 0 ? value : null;
+            if (SetField(ref _outputSizeBytes, normalized))
+                OnPropertyChanged(nameof(OutputSizeText));
+        }
+    }
+
+    public string OutputSizeText => OutputSizeBytes is { } bytes ? FormatFileSize(bytes) : string.Empty;
+
+    public bool HasLaunchableOutput => State == QueueItemState.Completed && OutputPathResolver.IsCandidatePath(Video.Id, OutputPath);
+
+    public string LaunchOutputText
+    {
+        get
+        {
+            var extension = Path.GetExtension(OutputPath ?? string.Empty);
+            return extension.Equals(".mp3", StringComparison.OrdinalIgnoreCase) ||
+                   extension.Equals(".m4a", StringComparison.OrdinalIgnoreCase) ||
+                   extension.Equals(".opus", StringComparison.OrdinalIgnoreCase) ||
+                   extension.Equals(".wav", StringComparison.OrdinalIgnoreCase)
+                ? L.T("output.launchAudio")
+                : L.T("output.launchVideo");
+        }
+    }
+
+    public string OpenOutputLocationText => L.T("output.openLocation");
 
     public DateTimeOffset? FinishedAt
     {
@@ -124,13 +180,13 @@ public sealed class QueueItem : INotifyPropertyChanged
 
     public string StatusText => State switch
     {
-        QueueItemState.Queued => "Queued",
-        QueueItemState.Downloading => "Downloading",
-        QueueItemState.Converting => "Converting to MP3",
-        QueueItemState.Completed => "Saved",
-        QueueItemState.Skipped => "Already archived",
-        QueueItemState.Failed => "Failed",
-        QueueItemState.Cancelled => "Cancelled",
+        QueueItemState.Queued => L.T("state.queued"),
+        QueueItemState.Downloading => L.T("state.downloading"),
+        QueueItemState.Converting => L.T("state.converting"),
+        QueueItemState.Completed => L.T("state.completed"),
+        QueueItemState.Skipped => L.T("state.skipped"),
+        QueueItemState.Failed => L.T("state.failed"),
+        QueueItemState.Cancelled => L.T("state.cancelled"),
         _ => State.ToString()
     };
 
@@ -144,6 +200,7 @@ public sealed class QueueItem : INotifyPropertyChanged
         HealthText = string.Empty;
         IsIndeterminate = false;
         OutputPath = null;
+        OutputSizeBytes = null;
     }
 
     public void Restore(
@@ -152,6 +209,7 @@ public sealed class QueueItem : INotifyPropertyChanged
         string detailText,
         string healthText,
         string? outputPath,
+        long? outputSizeBytes,
         DateTimeOffset? finishedAt)
     {
         State = state;
@@ -160,7 +218,72 @@ public sealed class QueueItem : INotifyPropertyChanged
         HealthText = healthText;
         IsIndeterminate = false;
         OutputPath = outputPath;
+        OutputSizeBytes = outputSizeBytes;
         FinishedAt = finishedAt;
+    }
+
+    public void RefreshOutputSizeFromDisk()
+    {
+        OutputSizeBytes = TryGetFileSize(OutputPath);
+    }
+
+    public static long? TryGetFileSize(string? path)
+    {
+        if (!IsSupportedMediaPath(path)) return null;
+        try
+        {
+            var file = new FileInfo(path!);
+            return file.Exists ? file.Length : null;
+        }
+        catch
+        {
+            return null;
+        }
+    }
+
+    public static string FormatFileSize(long bytes)
+    {
+        var safeBytes = Math.Max(0, bytes);
+        string[] units = ["B", "KB", "MB", "GB", "TB"];
+        var value = (double)safeBytes;
+        var unit = 0;
+        while (value >= 1024 && unit < units.Length - 1)
+        {
+            value /= 1024;
+            unit++;
+        }
+
+        return unit == 0
+            ? $"{safeBytes.ToString(L.Culture)} {units[unit]}"
+            : $"{value.ToString("0.#", L.Culture)} {units[unit]}";
+    }
+
+    public void RefreshLocalizedText()
+    {
+        OnPropertyChanged(nameof(StatusText));
+        OnPropertyChanged(nameof(ProgressLabel));
+        OnPropertyChanged(nameof(OutputSizeText));
+        OnPropertyChanged(nameof(LaunchOutputText));
+        OnPropertyChanged(nameof(OpenOutputLocationText));
+    }
+
+    public static bool IsSupportedMediaPath(string? path)
+    {
+        if (string.IsNullOrWhiteSpace(path)) return false;
+        try
+        {
+            if (!Path.IsPathFullyQualified(path)) return false;
+            var fullPath = Path.GetFullPath(path);
+            if (fullPath.StartsWith(@"\\?\", StringComparison.Ordinal) ||
+                fullPath.StartsWith(@"\\.\", StringComparison.Ordinal)) return false;
+            var searchFrom = fullPath.Length >= 2 && fullPath[1] == ':' ? 2 : 0;
+            if (fullPath.IndexOf(':', searchFrom) >= 0) return false;
+            return Path.GetExtension(fullPath).ToLowerInvariant() is ".mp4" or ".mkv" or ".webm" or ".mp3" or ".m4a" or ".opus" or ".wav";
+        }
+        catch
+        {
+            return false;
+        }
     }
 
     public event PropertyChangedEventHandler? PropertyChanged;
@@ -179,12 +302,15 @@ public sealed class QueueItem : INotifyPropertyChanged
 
 public sealed record DownloadOptions(
     string OutputFolder,
-    string Quality,
+    MediaKind MediaKind,
+    string OutputFormat,
+    string VideoQuality,
+    string AudioQuality,
     bool EmbedMetadata,
     bool EmbedThumbnail,
     bool SplitChapters,
     bool SaveSidecars);
 
-public sealed record DownloadProgress(double Percent, string Stage, string Detail, bool IsIndeterminate = false);
+public sealed record DownloadProgress(double Percent, DownloadStage Stage, string Detail, bool IsIndeterminate = false);
 
 public sealed record DownloadResult(bool WasSkipped, string? OutputPath);

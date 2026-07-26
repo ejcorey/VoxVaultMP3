@@ -7,7 +7,7 @@ public static class ConversionLog
     public static string Create(
         IReadOnlyCollection<QueueItem> items,
         DateTimeOffset generatedAt,
-        string queueStatus = "Idle")
+        string? queueStatus = null)
     {
         var completed = items.Count(item => item.State == QueueItemState.Completed);
         var skipped = items.Count(item => item.State == QueueItemState.Skipped);
@@ -18,55 +18,57 @@ public static class ConversionLog
         var queueStatistics = QueueStatistics.From(items);
 
         var text = new StringBuilder();
-        text.AppendLine("VOXVAULT MP3 CONVERSION REPORT");
+        text.AppendLine(L.T("log.title"));
         text.AppendLine(new string('=', 34));
-        text.AppendLine($"Generated: {generatedAt:yyyy-MM-dd HH:mm:ss zzz}");
-        text.AppendLine($"Queue status: {queueStatus}");
-        text.AppendLine("Scope: current application session, including items cleared from the visible queue");
+        text.AppendLine(L.T("log.generated", generatedAt.ToString("yyyy-MM-dd HH:mm:ss zzz", L.Culture)));
+        text.AppendLine(L.T("log.queueStatus", queueStatus ?? L.T("run.idle")));
+        text.AppendLine(L.T("log.scope"));
         text.AppendLine();
-        text.AppendLine("SUMMARY");
-        text.AppendLine($"Queue progress:         {queueStatistics.ProgressText}");
-        text.AppendLine($"Total tracked:          {items.Count}");
-        text.AppendLine($"Successful conversions: {completed}");
-        text.AppendLine($"Already archived:       {skipped}");
-        text.AppendLine($"Failed conversions:     {failed}");
-        text.AppendLine($"Cancelled:              {cancelled}");
-        text.AppendLine($"Currently processing:   {active}");
-        text.AppendLine($"Waiting in queue:       {waiting}");
+        text.AppendLine(L.T("log.summary"));
+        text.AppendLine($"{L.T("log.progress")}: {queueStatistics.ProgressText}");
+        text.AppendLine($"{L.T("log.total")}: {items.Count}");
+        text.AppendLine($"{L.T("log.successful")}: {completed}");
+        text.AppendLine($"{L.T("log.already")}: {skipped}");
+        text.AppendLine($"{L.T("log.failedCount")}: {failed}");
+        text.AppendLine($"{L.T("log.cancelledCount")}: {cancelled}");
+        text.AppendLine($"{L.T("log.activeCount")}: {active}");
+        text.AppendLine($"{L.T("log.waitingCount")}: {waiting}");
         text.AppendLine();
-        text.AppendLine("ITEMS");
+        text.AppendLine(L.T("log.items"));
 
         var number = 0;
         foreach (var item in items.OrderBy(item => item.AddedAt))
         {
             number++;
             text.AppendLine();
-            text.AppendLine($"{number}. [{Category(item.State)}] {item.Title}");
-            text.AppendLine($"   Status:   {item.StatusText}");
-            text.AppendLine($"   URL:      {item.Video.Url}");
-            text.AppendLine($"   Duration: {item.DurationText}");
-            text.AppendLine($"   Added:    {item.AddedAt:yyyy-MM-dd HH:mm:ss zzz}");
+            text.AppendLine($"{number}. [{Category(item.State)}] {InputSafety.CleanSingleLine(item.Title, 1_000, L.T("fallback.untitled"))}");
+            text.AppendLine($"   {L.T("log.status")}: {item.StatusText}");
+            text.AppendLine($"   {L.T("log.url")}: {item.Video.Url}");
+            text.AppendLine($"   {L.T("log.duration")}: {item.DurationText}");
+            text.AppendLine($"   {L.T("log.added")}: {item.AddedAt:yyyy-MM-dd HH:mm:ss zzz}");
             if (item.FinishedAt is { } finished)
-                text.AppendLine($"   Finished: {finished:yyyy-MM-dd HH:mm:ss zzz}");
+                text.AppendLine($"   {L.T("log.finished")}: {finished:yyyy-MM-dd HH:mm:ss zzz}");
             if (!string.IsNullOrWhiteSpace(item.OutputPath))
-                text.AppendLine($"   Output:   {item.OutputPath}");
+                text.AppendLine($"   {L.T("log.output")}: {InputSafety.CleanSingleLine(item.OutputPath, 32_767, string.Empty)}");
+            if (item.OutputSizeBytes is not null)
+                text.AppendLine($"   {L.T("log.size")}: {item.OutputSizeText}");
             if (!string.IsNullOrWhiteSpace(item.DetailText))
-                text.AppendLine($"   Detail:   {item.DetailText}");
+                text.AppendLine($"   {L.T("log.detail")}: {InputSafety.CleanSingleLine(item.DetailText, 2_000, string.Empty)}");
         }
 
         text.AppendLine();
-        text.AppendLine("END OF REPORT");
+        text.AppendLine(L.T("log.end"));
         return text.ToString();
     }
 
     private static string Category(QueueItemState state) => state switch
     {
-        QueueItemState.Completed => "SUCCESS",
-        QueueItemState.Skipped => "ALREADY ARCHIVED",
-        QueueItemState.Failed => "FAILED",
-        QueueItemState.Cancelled => "CANCELLED",
-        QueueItemState.Downloading => "IN PROGRESS - DOWNLOADING",
-        QueueItemState.Converting => "IN PROGRESS - CONVERTING",
-        _ => "WAITING"
+        QueueItemState.Completed => L.T("log.success"),
+        QueueItemState.Skipped => L.T("log.archived"),
+        QueueItemState.Failed => L.T("log.failed"),
+        QueueItemState.Cancelled => L.T("log.cancelled"),
+        QueueItemState.Downloading => $"{L.T("log.processing")} - {L.T("stage.downloading")}",
+        QueueItemState.Converting => $"{L.T("log.processing")} - {L.T("stage.converting")}",
+        _ => L.T("log.waiting")
     };
 }
