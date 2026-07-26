@@ -1,4 +1,12 @@
-# VoxVault Media 2.2.1
+# VoxVault Media 2.2.2
+
+- Rejected empty, whitespace-only, malformed, and path-like YouTube `v`/`list` query values before launching yt-dlp; an empty `list=` no longer misclassifies an otherwise valid video URL as a playlist.
+- Prevented engine installation/update, URL inspection, and queue download from starting over one another and racing the same yt-dlp/FFmpeg/Deno files.
+- Fixed recovered queues that incorrectly remained marked “resume required” after every waiting item had already finished or been removed.
+- Fixed a cancel-then-shutdown race that could resurrect a queue the user had explicitly stopped.
+- Added regression coverage for malformed URL parameters, media-engine operation locking, completed-only recovery checkpoints, and cancellation-aware shutdown persistence.
+
+## 2.2.1
 
 - Completed video and audio rows now show the actual final file size directly beneath the 100% progress label.
 - File sizes are read from the finalized media file, saved in restart checkpoints, refreshed when a damaged Unicode path is repaired, and included in bilingual conversion logs.

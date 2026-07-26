@@ -1,4 +1,4 @@
-# Adversarial review — VoxVault Media 2.2.1
+# Adversarial review — VoxVault Media 2.2.2
 
 This review treats URLs, remote release assets, playlist metadata, filenames, subprocess output, and local state as untrusted inputs.
 
@@ -7,6 +7,13 @@ This review treats URLs, remote release assets, playlist metadata, filenames, su
 The review covered the complete application and release path: URL parsing, playlist expansion, remote metadata, thumbnail retrieval, queue accounting, pause/cancel/restart state transitions, local JSON migration, output naming and launch, conversion logs, yt-dlp/FFmpeg/Deno process construction, engine download and extraction, bilingual UI state, build configuration, direct EXEs, ZIPs, checksums, and GitHub publishing. Trust boundaries were checked for injection, path traversal, arbitrary process execution, unsafe shell argument construction, credential-bearing or non-HTTPS URLs, memory/disk exhaustion, archive bombs, stale or partial state, race-prone UI actions, Unicode loss, misleading progress, and supply-chain substitution.
 
 The repository has no NuGet package dependencies beyond the .NET 8 Windows framework. Review included a normal warning-free Release build, the full .NET `latest-all` analyzer set, explicit searches for process/file/network/deserialization entry points, malicious-fixture tests, and independent execution of both published packages. Analyzer suggestions that conflict with WPF's required UI synchronization context or concern public-API naming rather than security were reviewed but not mechanically applied.
+
+## 2.2.2 follow-up findings fixed
+
+- Empty or unsafe `v`/`list` values previously passed the URL shape check, and an empty `list=` could route a valid watch URL through playlist inspection. Query identifiers now require the same bounded YouTube-safe character set as recovered video IDs.
+- Inspection, engine update, and queue start had separate button guards that could race when one asynchronous operation changed control state. A shared operation gate now serializes every process that reads or replaces the media engine.
+- A persisted resume flag was trusted even when no queued work survived restoration. Resume state is now conditional on an actual waiting item and clears when the last recovered item is removed.
+- Closing immediately after **Cancel** could save the run as resumable before the cancellation handler updated every row. Shutdown persistence now distinguishes user cancellation from ordinary app/Windows shutdown.
 
 ## Findings fixed before release
 

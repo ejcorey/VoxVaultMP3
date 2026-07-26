@@ -37,6 +37,7 @@ Both editions have identical app features. On first use, select **설치 / Set u
 - Activity heartbeat and a **Possibly stalled** warning after 90 seconds without engine output.
 - Progress-log export at any time, including cleared, completed, failed, active, and waiting items.
 - Completed rows provide **Launch video / Launch audio** and **Output folder** actions.
+- Completed rows show the actual finalized file size, and that size survives queue recovery and appears in exported progress logs.
 - Compact one-page layout verified at the minimum 1040×680 window size, with no settings-page scrollbar.
 - Retry prioritization and working **Clear finished** during an active playlist.
 - Per-format duplicate archives, so a prior MP3 does not block a new MP4 of the same source.

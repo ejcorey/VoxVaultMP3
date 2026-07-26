@@ -49,28 +49,33 @@ public sealed class YtDlpService
         }
 
         var path = parsed.AbsolutePath.Trim('/').ToLowerInvariant();
-        if (path.StartsWith("channel/") || path.StartsWith("@") || path.StartsWith("user/"))
+        if (path.StartsWith("channel/", StringComparison.Ordinal) ||
+            path.StartsWith('@') ||
+            path.StartsWith("user/", StringComparison.Ordinal))
         {
             error = L.T("error.url.channel");
             return false;
         }
 
         if (host.EndsWith("youtube.com", StringComparison.Ordinal) &&
-            !(path is "watch" or "playlist" || path.StartsWith("shorts/") || path.StartsWith("live/") || path.StartsWith("embed/")))
+            !(path is "watch" or "playlist" ||
+              path.StartsWith("shorts/", StringComparison.Ordinal) ||
+              path.StartsWith("live/", StringComparison.Ordinal) ||
+              path.StartsWith("embed/", StringComparison.Ordinal)))
         {
             error = L.T("error.url.direct");
             return false;
         }
 
         if (host.EndsWith("youtube.com", StringComparison.Ordinal) && path == "watch" &&
-            !HasQueryParameter(parsed, "v") && !HasQueryParameter(parsed, "list"))
+            !HasNonEmptyQueryParameter(parsed, "v") && !HasNonEmptyQueryParameter(parsed, "list"))
         {
             error = L.T("error.url.missingId");
             return false;
         }
 
         if (host.EndsWith("youtube.com", StringComparison.Ordinal) && path == "playlist" &&
-            !HasQueryParameter(parsed, "list"))
+            !HasNonEmptyQueryParameter(parsed, "list"))
         {
             error = L.T("error.url.missingId");
             return false;
@@ -90,7 +95,7 @@ public sealed class YtDlpService
 
     public static bool IsPlaylistUrl(Uri uri) =>
         uri.AbsolutePath.Trim('/').Equals("playlist", StringComparison.OrdinalIgnoreCase) ||
-        HasQueryParameter(uri, "list");
+        HasNonEmptyQueryParameter(uri, "list");
 
     public async Task<InspectionResult> InspectAsync(string url, CancellationToken cancellationToken)
     {
@@ -185,13 +190,16 @@ public sealed class YtDlpService
         }
     }
 
-    private static bool HasQueryParameter(Uri uri, string name)
+    private static bool HasNonEmptyQueryParameter(Uri uri, string name)
     {
         foreach (var part in uri.Query.TrimStart('?').Split('&', StringSplitOptions.RemoveEmptyEntries))
         {
             var equals = part.IndexOf('=');
             var key = equals >= 0 ? part[..equals] : part;
-            if (string.Equals(Uri.UnescapeDataString(key), name, StringComparison.OrdinalIgnoreCase)) return true;
+            if (!string.Equals(Uri.UnescapeDataString(key), name, StringComparison.OrdinalIgnoreCase)) continue;
+            if (equals < 0 || equals == part.Length - 1) continue;
+            var value = Uri.UnescapeDataString(part[(equals + 1)..]);
+            if (InputSafety.IsSafeVideoId(value)) return true;
         }
         return false;
     }

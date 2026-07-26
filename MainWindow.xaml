@@ -364,7 +364,7 @@
                         <TextBlock x:Name="AboutAuthorLabelText" Text="제작자" Foreground="{StaticResource MutedBrush}" Margin="0,5"/>
                         <TextBlock x:Name="AboutAuthorValueText" Grid.Column="1" Text="U Bin Kim / 김유빈" FontWeight="SemiBold" Margin="0,5"/>
                         <TextBlock x:Name="AboutVersionLabelText" Grid.Row="1" Text="버전" Foreground="{StaticResource MutedBrush}" Margin="0,5"/>
-                        <TextBlock x:Name="AboutVersionValueText" Grid.Row="1" Grid.Column="1" Text="2.2.1" FontWeight="SemiBold" Margin="0,5"/>
+                        <TextBlock x:Name="AboutVersionValueText" Grid.Row="1" Grid.Column="1" Text="2.2.2" FontWeight="SemiBold" Margin="0,5"/>
                         <TextBlock x:Name="AboutFirstOpenedLabelText" Grid.Row="2" Text="이 PC에서 처음 연 시각" Foreground="{StaticResource MutedBrush}" Margin="0,5"/>
                         <TextBlock x:Name="AboutFirstOpenedValueText" Grid.Row="2" Grid.Column="1" Text="-" FontWeight="SemiBold" Margin="0,5" TextWrapping="Wrap"/>
                         <TextBlock x:Name="AboutDataLabelText" Grid.Row="3" Text="앱 데이터 위치" Foreground="{StaticResource MutedBrush}" Margin="0,5"/>

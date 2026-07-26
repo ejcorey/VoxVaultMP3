@@ -111,7 +111,8 @@ public static class QueueCheckpointStore
                 Math.Clamp(visibleOrder, 0, MaximumItems - 1)));
         }
 
-        return new RestoredQueue(restored, checkpoint.RequiresResume || interrupted);
+        var hasWorkToResume = restored.Any(saved => saved.Item.State == QueueItemState.Queued);
+        return new RestoredQueue(restored, (checkpoint.RequiresResume || interrupted) && hasWorkToResume);
     }
 
     public static void Save(

@@ -23,7 +23,9 @@ internal static class SelfTest
             {
                 "", "search words", "https://example.com/watch?v=abcdefghijk",
                 "https://www.youtube.com/playlist", "https://www.youtube.com/@creator",
-                "https://www.youtube.com/watch"
+                "https://www.youtube.com/watch", "https://www.youtube.com/watch?v=",
+                "https://www.youtube.com/playlist?list=", "https://www.youtube.com/watch?v=%20",
+                "https://www.youtube.com/watch?v=++++", "https://www.youtube.com/playlist?list=%2Fescape"
             };
 
             if (accepted.Any(url => !YtDlpService.TryValidateYouTubeVideoUrl(url, out _, out _))) return 10;
@@ -33,6 +35,15 @@ internal static class SelfTest
                 YtDlpService.TryValidateYouTubeVideoUrl("https://youtube.com:444/watch?v=abcdefghijk", out _, out _)) return 60;
             if (!YtDlpService.IsPlaylistUrl(new Uri(accepted[4])) || !YtDlpService.IsPlaylistUrl(new Uri(accepted[5]))) return 12;
             if (YtDlpService.IsPlaylistUrl(new Uri(accepted[0]))) return 13;
+            if (YtDlpService.IsPlaylistUrl(new Uri("https://www.youtube.com/watch?v=abcdefghijk&list="))) return 75;
+            if (!MainWindow.CanStartMediaOperation(false, false, false) ||
+                MainWindow.CanStartMediaOperation(true, false, false) ||
+                MainWindow.CanStartMediaOperation(false, true, false) ||
+                MainWindow.CanStartMediaOperation(false, false, true)) return 76;
+            if (!MainWindow.ShouldResumeAfterShutdown(true, false, false, false) ||
+                MainWindow.ShouldResumeAfterShutdown(true, true, false, false) ||
+                !MainWindow.ShouldResumeAfterShutdown(false, false, true, false) ||
+                !MainWindow.ShouldResumeAfterShutdown(false, false, false, true)) return 78;
             if (!InputSafety.IsSafeVideoId("abc_DEF-123") || InputSafety.IsSafeVideoId("../escape") || InputSafety.IsSafeVideoId(new string('a', 129))) return 61;
             if (InputSafety.CleanSingleLine("Title\r\n[FAILED] forged", 100, "fallback") != "Title [FAILED] forged") return 62;
             if (InputSafety.SafeThumbnailUrl("file:///C:/secret.png") is not null ||
@@ -123,6 +134,15 @@ internal static class SelfTest
             });
             if (!restored.RequiresResume || restored.Items.Count != 1 || restored.Items[0].Item.State != QueueItemState.Queued) return 40;
             if (!restored.Items[0].Item.DetailText.Contains("ready to resume", StringComparison.OrdinalIgnoreCase)) return 41;
+            var terminalRestore = QueueCheckpointStore.Materialize(new QueueCheckpoint
+            {
+                RequiresResume = true,
+                Items = new List<QueueCheckpointItem>
+                {
+                    new() { Video = completed.Video, State = QueueItemState.Completed, Progress = 100, AddedAt = DateTimeOffset.Now, Visible = true }
+                }
+            });
+            if (terminalRestore.RequiresResume || terminalRestore.Items.Count != 1) return 77;
 
             var directory = Path.Combine(Path.GetTempPath(), $"VoxVault-self-test-{Guid.NewGuid():N}");
             var checkpointPath = Path.Combine(directory, "queue-session.json");
@@ -194,7 +214,7 @@ internal static class SelfTest
             var window = new MainWindow();
             if (string.IsNullOrWhiteSpace(window.Title)) return 44;
             if (window.AboutAuthorValueText.Text != "U Bin Kim / 김유빈") return 50;
-            if (window.AboutVersionValueText.Text != "2.2.1") return 51;
+            if (window.AboutVersionValueText.Text != "2.2.2") return 51;
             if (string.IsNullOrWhiteSpace(window.AboutFirstOpenedValueText.Text)) return 52;
             window.Measure(new System.Windows.Size(1240, 780));
             window.Arrange(new System.Windows.Rect(0, 0, 1240, 780));

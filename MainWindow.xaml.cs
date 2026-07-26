@@ -69,7 +69,11 @@ public partial class MainWindow : Window
 
     private void MainWindow_Closing(object? sender, System.ComponentModel.CancelEventArgs e)
     {
-        var shouldResumeLater = _isDownloading || _pauseRequested || _restoredQueueAwaitingResume;
+        var shouldResumeLater = ShouldResumeAfterShutdown(
+            _isDownloading,
+            _downloadCts?.IsCancellationRequested == true,
+            _pauseRequested,
+            _restoredQueueAwaitingResume);
         _inspectCts?.Cancel();
         _downloadCts?.Cancel();
         _resumeSignal?.TrySetResult(true);
@@ -95,7 +99,7 @@ public partial class MainWindow : Window
 
     private async Task InspectCurrentUrlAsync()
     {
-        if (_isInspecting) return;
+        if (!CanStartMediaOperation(_isDownloading, _isInstalling, _isInspecting)) return;
         HideUrlError();
         PreviewCard.Visibility = Visibility.Collapsed;
         _preview = null;
@@ -115,7 +119,7 @@ public partial class MainWindow : Window
         _inspectCts?.Dispose();
         _inspectCts = new CancellationTokenSource();
         _isInspecting = true;
-        InspectButton.IsEnabled = false;
+        UpdateQueueUi();
         var isPlaylist = YtDlpService.IsPlaylistUrl(uri!);
         InspectButton.Content = isPlaylist ? L.T("inspect.playlist") : L.T("inspect.video");
         StatusText.Text = isPlaylist ? L.T("status.inspectPlaylist") : L.T("status.inspectVideo");
@@ -143,8 +147,8 @@ public partial class MainWindow : Window
             _isInspecting = false;
             _inspectCts?.Dispose();
             _inspectCts = null;
-            InspectButton.IsEnabled = true;
             InspectButton.Content = L.T("inspect");
+            UpdateQueueUi();
         }
     }
 
@@ -316,7 +320,7 @@ public partial class MainWindow : Window
 
     private async void StartButton_Click(object sender, RoutedEventArgs e)
     {
-        if (_isDownloading || !_tools.IsReady) return;
+        if (!CanStartMediaOperation(_isDownloading, _isInstalling, _isInspecting) || !_tools.IsReady) return;
         var pending = _queue.Where(x => x.State == QueueItemState.Queued).ToList();
         if (pending.Count == 0) return;
 
@@ -662,7 +666,7 @@ public partial class MainWindow : Window
         AboutAuthorLabelText.Text = L.T("about.authorLabel");
         AboutAuthorValueText.Text = L.T("about.author");
         AboutVersionLabelText.Text = L.T("about.versionLabel");
-        AboutVersionValueText.Text = System.Reflection.Assembly.GetExecutingAssembly().GetName().Version?.ToString(3) ?? "2.2.1";
+        AboutVersionValueText.Text = System.Reflection.Assembly.GetExecutingAssembly().GetName().Version?.ToString(3) ?? "2.2.2";
         AboutFirstOpenedLabelText.Text = L.T("about.firstOpenedLabel");
         AboutFirstOpenedValueText.Text = _firstOpenedAt.ToLocalTime().ToString(
             L.Current == AppLanguage.Korean ? "yyyy년 M월 d일 HH:mm" : "MMM d, yyyy h:mm tt", L.Culture);
@@ -674,10 +678,10 @@ public partial class MainWindow : Window
 
     private async void EngineButton_Click(object sender, RoutedEventArgs e)
     {
-        if (_isInstalling) return;
+        if (!CanStartMediaOperation(_isDownloading, _isInstalling, _isInspecting)) return;
         _isInstalling = true;
         _engineCts = new CancellationTokenSource();
-        EngineButton.IsEnabled = false;
+        UpdateQueueUi();
         EngineButton.Content = L.T("engine.working");
         EngineProgressBar.Visibility = Visibility.Visible;
         EngineProgressText.Visibility = Visibility.Visible;
@@ -734,7 +738,6 @@ public partial class MainWindow : Window
             EngineButton.Content = L.T("engine.setup");
         }
 
-        EngineButton.IsEnabled = !_isInstalling && !_isDownloading;
         UpdateQueueUi();
     }
 
@@ -744,14 +747,14 @@ public partial class MainWindow : Window
         PauseButton.IsEnabled = running;
         PauseButton.Content = _pauseRequested ? L.T("queue.resume") : L.T("queue.pause");
         CancelButton.IsEnabled = running;
-        InspectButton.IsEnabled = !running;
+        InspectButton.IsEnabled = !running && !_isInstalling && !_isInspecting;
         if (running) AddQueueButton.IsEnabled = false;
         else RefreshPreviewQueueButton();
         ClearCompletedButton.IsEnabled = _queue.Any(x => x.IsFinished);
         ResetSessionButton.IsEnabled = !running && _sessionItems.Any(item => item.IsFinished);
         ExportLogButton.IsEnabled = _sessionItems.Count > 0;
         RetryFailedButton.IsEnabled = !running && _queue.Any(item => item.State is QueueItemState.Failed or QueueItemState.Cancelled);
-        EngineButton.IsEnabled = !running && !_isInstalling;
+        EngineButton.IsEnabled = !running && !_isInstalling && !_isInspecting;
         OutputFolderTextBox.IsEnabled = !running;
         LanguageComboBox.IsEnabled = !running;
         VideoRadioButton.IsEnabled = !running;
@@ -766,6 +769,7 @@ public partial class MainWindow : Window
 
     private void UpdateQueueUi()
     {
+        var canStartMediaOperation = CanStartMediaOperation(_isDownloading, _isInstalling, _isInspecting);
         QueueCountText.Text = _queue.Count.ToString(CultureInfo.InvariantCulture);
         EmptyQueueText.Visibility = _queue.Count == 0 ? Visibility.Visible : Visibility.Collapsed;
         ClearCompletedButton.IsEnabled = _queue.Any(x => x.IsFinished);
@@ -774,7 +778,12 @@ public partial class MainWindow : Window
         RetryFailedButton.IsEnabled = !_isDownloading && _queue.Any(item => item.State is QueueItemState.Failed or QueueItemState.Cancelled);
         UpdateQueueDashboard();
         var pending = _queue.Count(x => x.State == QueueItemState.Queued);
-        StartButton.IsEnabled = !_isDownloading && _tools.IsReady && pending > 0;
+        if (_restoredQueueAwaitingResume && !_isDownloading && pending == 0)
+            _restoredQueueAwaitingResume = false;
+        StartButton.IsEnabled = canStartMediaOperation && _tools.IsReady && pending > 0;
+        InspectButton.IsEnabled = canStartMediaOperation;
+        EngineButton.IsEnabled = canStartMediaOperation;
+        LanguageComboBox.IsEnabled = !_isDownloading && !_isInstalling;
         StartButton.Content = pending > 0
             ? _restoredQueueAwaitingResume ? L.T("queue.resumeSaved", pending) : L.T("queue.downloadCount", pending)
             : L.T("queue.download");
@@ -1148,6 +1157,16 @@ public partial class MainWindow : Window
 
     private static string NormalizeChoice(string? value, IReadOnlyCollection<string> choices, string fallback) =>
         choices.FirstOrDefault(choice => string.Equals(choice, value, StringComparison.OrdinalIgnoreCase)) ?? fallback;
+
+    internal static bool CanStartMediaOperation(bool isDownloading, bool isInstalling, bool isInspecting) =>
+        !isDownloading && !isInstalling && !isInspecting;
+
+    internal static bool ShouldResumeAfterShutdown(
+        bool isDownloading,
+        bool cancellationRequested,
+        bool pauseRequested,
+        bool restoredQueueAwaitingResume) =>
+        (isDownloading && !cancellationRequested) || pauseRequested || restoredQueueAwaitingResume;
 
     private static string NormalizeOutputFolder(string? value)
     {

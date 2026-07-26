@@ -99,7 +99,7 @@ public sealed class ToolManager
     private static HttpClient CreateHttpClient()
     {
         var client = new HttpClient { Timeout = TimeSpan.FromMinutes(30) };
-        client.DefaultRequestHeaders.UserAgent.ParseAdd("VoxVaultMedia/2.2");
+        client.DefaultRequestHeaders.UserAgent.ParseAdd("VoxVaultMedia/2.2.2");
         return client;
     }
 
